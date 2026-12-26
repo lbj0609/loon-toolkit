@@ -1,4 +1,4 @@
-# loon_plugins
+# loon-toolkit
 
 Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon 分流规则（大厂独立集 + AI 合集 + Proxy 精简/全量 + 国内直连），每周由 GitHub Actions 自动从上游生成更新。
 
@@ -50,19 +50,11 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 ### 订阅链接
 
-jsDelivr（主推，国内较稳，缓存约 12 小时）：
-
 ```
-https://cdn.jsdelivr.net/gh/lbj0609/loon_plugins@main/rules/<文件名>.list
+https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/<文件名>.list
 ```
 
-raw（备选）：
-
-```
-https://raw.githubusercontent.com/lbj0609/loon_plugins/main/rules/<文件名>.list
-```
-
-例如 Apple：`https://cdn.jsdelivr.net/gh/lbj0609/loon_plugins@main/rules/Apple.list`
+例如 Apple：`https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/Apple.list`
 
 ### 数据源与许可证
 
@@ -77,7 +69,7 @@ https://raw.githubusercontent.com/lbj0609/loon_plugins/main/rules/<文件名>.li
 安装（Loon 添加插件链接）：
 
 ```
-https://raw.githubusercontent.com/lbj0609/loon_plugins/main/plugins/China-DNS.lpx
+https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/plugins/China-DNS.lpx
 ```
 
 启用后建议结合 Loon 的 DNS / 请求日志验证 iCloud、App Store、推送、地图及常用国内应用。
