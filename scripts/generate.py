@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Generate Loon rule lists from upstream sources. MIT licensed (see LICENSE-MIT).
+Fetches upstream main/release heads, records SHAs, applies guardrails
+(count change > max(20%, 50) vs existing rules/ fails), sentinel checks,
+and only replaces rules/ on success (failure keeps previous version)."""
+import os, re, shutil, json, collections, datetime, sys, tarfile, tempfile, urllib.request, io
+BASE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT=os.path.join(BASE,'rules')
+WORK=tempfile.mkdtemp(prefix='loon-rules-'); SRC=os.path.join(WORK,'src'); os.makedirs(SRC)
+def fetch(url):
+    req=urllib.request.Request(url,headers={'User-Agent':'loon-rules-generator'})
+    with urllib.request.urlopen(req,timeout=120) as r: return r.read()
+def head_sha(repo,branch):
+    data=json.loads(fetch(f'https://api.github.com/repos/{repo}/commits/{branch}'))
+    return data['sha']
+SHA={}
+try:
+    SHA['v2fly/domain-list-community@master']=head_sha('v2fly/domain-list-community','master')
+    SHA['Loyalsoldier/surge-rules@release']=head_sha('Loyalsoldier/surge-rules','release')
+    SHA['Loyalsoldier/geoip@release']=head_sha('Loyalsoldier/geoip','release')
+    SHA['VPSDance/ai-proxy-rules@main']=head_sha('VPSDance/ai-proxy-rules','main')
+    # DLC tarball at locked SHA
+    blob=fetch(f"https://codeload.github.com/v2fly/domain-list-community/tar.gz/{SHA['v2fly/domain-list-community@master']}")
+    with tarfile.open(fileobj=io.BytesIO(blob),mode='r:gz') as tf:
+        for m in tf.getmembers():
+            parts=m.name.split('/',1)
+            if len(parts)==2 and parts[1].startswith('data/') and m.isfile():
+                dest=os.path.join(SRC,'dlc',parts[1]); os.makedirs(os.path.dirname(dest),exist_ok=True)
+                open(dest,'wb').write(tf.extractfile(m).read())
+    files_map={
+      'proxy.txt':f"https://raw.githubusercontent.com/Loyalsoldier/surge-rules/{SHA['Loyalsoldier/surge-rules@release']}/ruleset/proxy.txt",
+      'gfw.txt':f"https://raw.githubusercontent.com/Loyalsoldier/surge-rules/{SHA['Loyalsoldier/surge-rules@release']}/ruleset/gfw.txt",
+      'private.txt':f"https://raw.githubusercontent.com/Loyalsoldier/surge-rules/{SHA['Loyalsoldier/surge-rules@release']}/ruleset/private.txt",
+      'telegramcidr.txt':f"https://raw.githubusercontent.com/Loyalsoldier/surge-rules/{SHA['Loyalsoldier/surge-rules@release']}/ruleset/telegramcidr.txt",
+      'cn-ip.txt':f"https://raw.githubusercontent.com/Loyalsoldier/geoip/{SHA['Loyalsoldier/geoip@release']}/surge/cn.txt",
+      'ai-cn.list':f"https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/{SHA['VPSDance/ai-proxy-rules@main']}/rules/loon/cn.list",
+      'ai-global.list':f"https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/{SHA['VPSDance/ai-proxy-rules@main']}/rules/loon/global.list",
+    }
+    for name,url in files_map.items():
+        data=fetch(url)
+        if len(data)<100: raise RuntimeError(f'upstream {name} too small')
+        open(os.path.join(SRC,name),'wb').write(data)
+except Exception as e:
+    print(f'FETCH FAILED, keeping previous rules: {e}',file=sys.stderr); sys.exit(1)
+DLC=os.path.join(SRC,'dlc','data')
+NOW=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M CST')
+stats=collections.Counter()
+def parse_dlc(name, exclude_includes=(), seen=None):
+    """return list of (type,domain,is_cn) type DOMAIN/DOMAIN-SUFFIX"""
+    if seen is None: seen=set()
+    if name in seen: return []
+    seen.add(name); out=[]
+    path=os.path.join(DLC,name)
+    if not os.path.exists(path): stats[f'missing_dlc:{name}']+=1; return out
+    for raw in open(path,encoding='utf-8',errors='ignore'):
+        line=raw.strip()
+        if not line or line.startswith('#'): continue
+        if line.startswith('include:'):
+            inc=line[8:].split()[0]
+            if inc in exclude_includes: stats[f'excluded_include:{inc}']+=1; continue
+            out+=parse_dlc(inc,exclude_includes,seen); continue
+        parts=line.split(); token=parts[0]; attrs=[p[1:] for p in parts[1:] if p.startswith('@')]
+        is_cn='cn' in attrs
+        if token.startswith('keyword:') or token.startswith('regexp:'):
+            stats['dropped_keyword_regexp']+=1; continue
+        if token.startswith('full:'): out.append(('DOMAIN',token[5:].lower(),is_cn))
+        elif token.startswith('domain:'): out.append(('DOMAIN-SUFFIX',token[7:].lower(),is_cn))
+        else: out.append(('DOMAIN-SUFFIX',token.lower(),is_cn))
+    return out
+SHARED_CDN={'cloudfront.net','akamai.net','akamaihd.net','akamaized.net','fastly.net','azureedge.net','amazonaws.com','edgesuite.net','edgekey.net','cdn77.org','b-cdn.net'}
+INFRA={'one.one.one.one','one.one.one','dns.google','dns.cloudflare.com','cloudflare-dns.com'}
+def clean(entries, drop_single_label_except=()):
+    s=set()
+    for t,d,cn in entries:
+        if d in INFRA: stats['dropped_infra']+=1; continue
+        if t=='DOMAIN-SUFFIX' and d in SHARED_CDN: stats['dropped_shared_cdn']+=1; continue
+        if '.' not in d and d not in drop_single_label_except:
+            stats['dropped_single_label']+=1; continue
+        s.add((t,d))
+    return s
+def parse_classical(path):
+    out=set()
+    for raw in open(path,encoding='utf-8',errors='ignore'):
+        line=raw.strip()
+        if not line or line.startswith('#'): continue
+        p=[x.strip() for x in line.split(',')]
+        if p[0] in ('DOMAIN','DOMAIN-SUFFIX'): out.add((p[0],p[1].lower()))
+        elif p[0] in ('IP-CIDR','IP-CIDR6'): out.add((p[0],p[1]))
+        else: stats[f'dropped_type:{p[0]}']+=1
+    return out
+
+IND={'YouTube':'youtube','Google':'google','GitHub':'github','Microsoft':'microsoft','Telegram':'telegram','Meta':'meta','X':'x','Netflix':'netflix','Spotify':'spotify','Discord':'discord','Steam':'steam','PayPal':'paypal','Amazon':'amazon','Cloudflare':'cloudflare','TikTok':'tiktok','Reddit':'reddit','Wikipedia':'wikimedia'}
+files={}; sources={}
+# independent + cn-access collection
+cn_access=set(); ind_raw={}
+for fname,dlc in IND.items():
+    e=parse_dlc(dlc); ind_raw[fname]=e
+    for t,d,cn in e:
+        if cn and '.' in d: cn_access.add((t,d))
+    files[fname]=clean(e); sources[fname]=f'v2fly DLC {dlc} (MIT)'
+# difference sets
+files['Google']-=files['YouTube']; files['Microsoft']-=files['GitHub']
+files['Telegram']|=parse_classical(os.path.join(SRC,'telegramcidr.txt')); sources['Telegram']+=' + Loyalsoldier telegramcidr (GPL-3.0)'
+# Apple minus beats
+apple_e=parse_dlc('apple',exclude_includes={'beats'})
+files['Apple']=clean(apple_e,drop_single_label_except={'apple'}); sources['Apple']='v2fly DLC apple excl. beats (MIT)'
+files['CN-Access']=cn_access; sources['CN-Access']='@cn entries of independent sets from v2fly DLC (MIT)'
+# China
+china_e=parse_dlc('cn')
+china=set()
+for t,d,cn in china_e:
+    if '.' not in d and d!='cn': stats['china_dropped_wide_tld']+=1; continue
+    if d in INFRA: continue
+    china.add((t,d))
+files['China']=china; sources['China']='v2fly DLC cn (MIT)'
+# AI
+files['AI-CN']=parse_classical(os.path.join(SRC,'ai-cn.list')); sources['AI-CN']='VPSDance ai-proxy-rules cn.list (MIT)'
+files['AI-Global']=parse_classical(os.path.join(SRC,'ai-global.list'))-files['AI-CN']; sources['AI-Global']='VPSDance ai-proxy-rules global.list minus AI-CN overlap (MIT)'
+# Lan
+lan=clean(parse_dlc('private'),drop_single_label_except={'lan','local','localhost','internal','home.arpa'})
+lan|=parse_classical(os.path.join(SRC,'private.txt'))
+for cidr in ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','127.0.0.0/8','169.254.0.0/16','100.64.0.0/10']:
+    lan.add(('IP-CIDR',cidr))
+for cidr in ['::1/128','fe80::/10','fc00::/7']:
+    lan.add(('IP-CIDR6',cidr))
+files['Lan']=lan; sources['Lan']='v2fly DLC private (MIT) + Loyalsoldier private.txt (GPL-3.0) + manual RFC1918/CGNAT (lancidr.txt 404 upstream)'
+# ChinaIPs
+files['ChinaIPs']=parse_classical(os.path.join(SRC,'cn-ip.txt')); sources['ChinaIPs']='Loyalsoldier geoip surge/cn.txt (GPL-3.0)'
+# ProxyFull / Proxy
+proxy_base=parse_classical(os.path.join(SRC,'proxy.txt'))
+apple_suffixes={d for t,d in files['Apple'] if t=='DOMAIN-SUFFIX'}
+def under(domain,suffixes):
+    parts=domain.split('.')
+    return any('.'.join(parts[i:]) in suffixes for i in range(len(parts)))
+pf=set()
+for t,d in proxy_base:
+    if t in ('DOMAIN','DOMAIN-SUFFIX') and ('.' not in d or d in INFRA or under(d,apple_suffixes)):
+        stats['proxyfull_excluded_apple_infra']+=1; continue
+    pf.add((t,d))
+pf|=files['AI-Global']
+files['ProxyFull']=pf; sources['ProxyFull']='Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra + AI-Global'
+# Proxy slim: Loyalsoldier gfw.txt skeleton (whitelist anti-misdirect shield;
+# FINAL=proxy covers the rest). ProxyFull above stays full proxy.txt skeleton
+# for blacklist-mode users (FINAL=direct).
+gfw_base=parse_classical(os.path.join(SRC,'gfw.txt'))  # keyword etc dropped in parse
+cover=set()
+for f in list(IND)+['AI-Global']:
+    cover|={d for t,d in files[f] if t=='DOMAIN-SUFFIX'}
+cover_exact=set()
+for f in list(IND)+['AI-Global']: cover_exact|=files[f]
+proxy=set(); order_critical=[]
+ind_domains=[d for f in IND for t,d in files[f]]
+for t,d in gfw_base:
+    if t in ('DOMAIN','DOMAIN-SUFFIX') and ('.' not in d or d in INFRA or under(d,apple_suffixes)):
+        stats['proxy_excluded_apple_infra']+=1; continue
+    if (t,d) in cover_exact: stats['proxy_removed_exact']+=1; continue
+    if t in ('DOMAIN','DOMAIN-SUFFIX') and under(d,cover) and d not in cover:
+        stats['proxy_removed_subset']+=1; continue
+    if t=='DOMAIN-SUFFIX' and any(x.endswith('.'+d) for x in ind_domains):
+        order_critical.append(d)
+    proxy.add((t,d))
+files['Proxy']=proxy; sources['Proxy']='Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)'
+TMPOUT=os.path.join(WORK,'out'); os.makedirs(TMPOUT)
+# write
+order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs']
+assert len(order)==26, len(order)
+def fmt(t,d):
+    return f"{t},{d},no-resolve" if t.startswith('IP-CIDR') else f"{t},{d}"
+counts={}
+for name in order:
+    rules=sorted(files[name],key=lambda x:(x[0],x[1])); counts[name]=len(rules)
+    lic='GPL-3.0' if 'GPL' in sources[name] else 'MIT'
+    with open(os.path.join(TMPOUT,name+'.list'),'w') as fh:
+        fh.write(f"# {name}.list - loon_plugins Loon rules\n# SOURCE: {sources[name]}\n# LICENSE: {lic}\n# COUNT: {len(rules)}\n# GENERATED: {NOW}\n")
+        if name=='Proxy': fh.write(f"# ORDER-CRITICAL parent suffixes retained: {len(order_critical)} (independent sets must precede Proxy)\n# USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull\n")
+        if name=='ProxyFull': fh.write("# USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy\n")
+        for t,d in rules: fh.write(fmt(t,d)+'\n')
+# validation
+pat=re.compile(r'^(DOMAIN|DOMAIN-SUFFIX),[a-z0-9._\-]+$|^(IP-CIDR|IP-CIDR6),[0-9a-fA-F:./]+,no-resolve$')
+invalid=[]
+for name in order:
+    lines=[l.strip() for l in open(os.path.join(TMPOUT,name+'.list')) if l.strip() and not l.startswith('#')]
+    assert len(lines)==len(set(lines)), name
+    invalid+=[(name,l) for l in lines if not pat.match(l)]
+
+# guardrails: count drift vs existing, sentinel checks; fail keeps previous
+seq=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','China']
+def match(domain):
+    for name in seq:
+        for t,d in files[name]:
+            if t=='DOMAIN' and domain==d: return name
+            if t=='DOMAIN-SUFFIX' and (domain==d or domain.endswith('.'+d)): return name
+    return 'FINAL/GEOIP'
+expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'Apple','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram'}
+errors=[]
+if invalid: errors.append(f'invalid rules: {invalid[:5]}')
+for dom,want in expected.items():
+    got=match(dom)
+    if got!=want: errors.append(f'sentinel {dom}: got {got}, want {want}')
+for name in order:
+    old_path=os.path.join(OUT,name+'.list')
+    if os.path.exists(old_path):
+        old=sum(1 for l in open(old_path) if l.strip() and not l.startswith('#'))
+        if old and abs(counts[name]-old)>max(old*0.2,50):
+            errors.append(f'count drift {name}: {old} -> {counts[name]}')
+    if counts[name]==0: errors.append(f'empty {name}')
+if errors:
+    print('GUARDRAIL FAILED, keeping previous rules:',*errors,sep='\n',file=sys.stderr); sys.exit(1)
+os.makedirs(OUT,exist_ok=True)
+for name in order:
+    shutil.move(os.path.join(TMPOUT,name+'.list'),os.path.join(OUT,name+'.list'))
+print(json.dumps({'counts':counts,'total':sum(counts.values()),'upstream_sha':SHA,'stats':dict(stats)},ensure_ascii=False,indent=1))
