@@ -137,9 +137,9 @@ for cidr in ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','127.0.0.0/8','169.25
 for cidr in ['::1/128','fe80::/10','fc00::/7']:
     lan.add(('IP-CIDR6',cidr))
 files['Lan']=lan; sources['Lan']='v2fly DLC private (MIT) + Loyalsoldier private.txt (GPL-3.0) + manual RFC1918/CGNAT (lancidr.txt 404 upstream)'
-# ChinaIPs (full, incl. IPv6) + ChinaIPs-v4 (IPv4-only clients)
+# ChinaIPs (full, incl. IPv6) + ChinaIPs-IPv4 (IPv4-only clients)
 files['ChinaIPs']=parse_classical(os.path.join(SRC,'cn-ip.txt')); sources['ChinaIPs']='Loyalsoldier geoip surge/cn.txt (GPL-3.0)'
-files['ChinaIPs-v4']={(t,d) for t,d in files['ChinaIPs'] if t!='IP-CIDR6'}; sources['ChinaIPs-v4']='Loyalsoldier geoip surge/cn.txt IPv4 only (GPL-3.0)'
+files['ChinaIPs-IPv4']={(t,d) for t,d in files['ChinaIPs'] if t!='IP-CIDR6'}; sources['ChinaIPs-IPv4']='Loyalsoldier geoip surge/cn.txt IPv4 only (GPL-3.0)'
 # ProxyFull / Proxy
 proxy_base=parse_classical(os.path.join(SRC,'proxy.txt'))
 apple_suffixes={d for t,d in files['Apple'] if t=='DOMAIN-SUFFIX'}
@@ -205,7 +205,7 @@ for t,d in gfw_base:
 files['Proxy']=proxy; sources['Proxy']='Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)'
 TMPOUT=os.path.join(WORK,'out'); os.makedirs(TMPOUT)
 # write
-order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-v4']
+order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-IPv4']
 assert len(order)==27, len(order)
 def fmt(t,d):
     return f"{t},{d},no-resolve" if t.startswith('IP-CIDR') else f"{t},{d}"
@@ -264,14 +264,14 @@ for dom,want in expected.items():
 for dom,want in expected_pf.items():
     got=match(dom,seq_pf)
     if got!=want: errors.append(f'sentinel(ProxyFull) {dom}: got {got}, want {want}')
-# L3: ChinaIPs / ChinaIPs-v4 sentinels
+# L3: ChinaIPs / ChinaIPs-IPv4 sentinels
 import ipaddress
 def ip_in(ip,rules):
     addr=ipaddress.ip_address(ip)
     return any(addr in ipaddress.ip_network(d) for t,d in rules if t.startswith('IP-CIDR'))
 if not ip_in('223.5.5.5',files['ChinaIPs']): errors.append('sentinel ChinaIPs: 223.5.5.5 not covered')
-if not ip_in('223.5.5.5',files['ChinaIPs-v4']): errors.append('sentinel ChinaIPs-v4: 223.5.5.5 not covered')
-if any(t=='IP-CIDR6' for t,d in files['ChinaIPs-v4']): errors.append('ChinaIPs-v4 contains IP-CIDR6')
+if not ip_in('223.5.5.5',files['ChinaIPs-IPv4']): errors.append('sentinel ChinaIPs-IPv4: 223.5.5.5 not covered')
+if any(t=='IP-CIDR6' for t,d in files['ChinaIPs-IPv4']): errors.append('ChinaIPs-IPv4 contains IP-CIDR6')
 if not any(t=='IP-CIDR6' for t,d in files['ChinaIPs']): errors.append('ChinaIPs lost its IPv6 ranges')
 for name in order:
     old_path=os.path.join(OUT,name+'.list')
