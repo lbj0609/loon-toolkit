@@ -28,10 +28,11 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | [TikTok.list](rules/TikTok.list) | 40 | TikTok 独立集 |
 | [Reddit.list](rules/Reddit.list) | 13 | Reddit 独立集 |
 | [Wikipedia.list](rules/Wikipedia.list) | 18 | Wikipedia 独立集 |
-| [Proxy.list](rules/Proxy.list) | 3956 | 精简版：白名单防误直连盾（非严格余量差集） |
+| [Proxy.list](rules/Proxy.list) | 3952 | 精简版：白名单防误直连盾（非严格余量差集） |
 | [ProxyFull.list](rules/ProxyFull.list) | 26139 | 全量版：黑名单模式境外名单 |
-| [China.list](rules/China.list) | 9146 | 国内域名全量 |
-| [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合） |
+| [China.list](rules/China.list) | 9152 | 国内域名全量 |
+| [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合，含 IPv6 段 1293 条） |
+| [ChinaIPs-v4.list](rules/ChinaIPs-v4.list) | 4111 | 国内 IP 段（仅 IPv4，供仅 IPv4 客户端用，与 ChinaIPs 二选一） |
 
 条数为生成时快照，以文件头 `# COUNT:` 为准。
 
@@ -43,7 +44,7 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 ### 推荐排序（顺序即优先级）
 
-本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ CN-Access（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs（DIRECT）→ GEOIP,CN（DIRECT）→ FINAL
+本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ CN-Access（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs 或 ChinaIPs-v4（DIRECT，二选一；仅 IPv4 客户端用 ChinaIPs-v4）→ GEOIP,CN（DIRECT）→ FINAL
 
 注意：独立集必须排在 Proxy 之前（Proxy 保留了少量 order-critical 父后缀）；Apple 建议全直连。
 

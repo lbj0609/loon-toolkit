@@ -1,8 +1,8 @@
 # Proxy.list - loon_plugins Loon rules
 # SOURCE: Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)
 # LICENSE: GPL-3.0
-# COUNT: 3956
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 3952
+# GENERATED: 2026-12-26 22:31 CST
 # ORDER-CRITICAL parent suffixes retained: 2 (independent sets must precede Proxy)
 # USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull
 DOMAIN-SUFFIX,000webhost.com
@@ -392,7 +392,6 @@ DOMAIN-SUFFIX,bigjapanesesex.com
 DOMAIN-SUFFIX,bignews.org
 DOMAIN-SUFFIX,bigone.com
 DOMAIN-SUFFIX,bild.de
-DOMAIN-SUFFIX,bilibili.tv
 DOMAIN-SUFFIX,bilinovel.com
 DOMAIN-SUFFIX,biliworld.com
 DOMAIN-SUFFIX,binance.com
@@ -545,7 +544,6 @@ DOMAIN-SUFFIX,c-est-simple.com
 DOMAIN-SUFFIX,c-span.org
 DOMAIN-SUFFIX,c-spanvideo.org
 DOMAIN-SUFFIX,c.go-mpulse.net
-DOMAIN-SUFFIX,c.mi.com
 DOMAIN-SUFFIX,c2cx.com
 DOMAIN-SUFFIX,c3pool.com
 DOMAIN-SUFFIX,cableav.tv
@@ -2313,7 +2311,6 @@ DOMAIN-SUFFIX,nic.gov
 DOMAIN-SUFFIX,nicoseiga.jp
 DOMAIN-SUFFIX,nicovideo.jp
 DOMAIN-SUFFIX,nightswatch.top
-DOMAIN-SUFFIX,nikke-en.com
 DOMAIN-SUFFIX,nikke-jp.com
 DOMAIN-SUFFIX,nikke-kr.com
 DOMAIN-SUFFIX,nikke.hotcool.tw
@@ -3114,7 +3111,6 @@ DOMAIN-SUFFIX,taoism.net
 DOMAIN-SUFFIX,tap.io
 DOMAIN-SUFFIX,tapanwap.com
 DOMAIN-SUFFIX,tapatalk.com
-DOMAIN-SUFFIX,taptap.io
 DOMAIN-SUFFIX,tardigrade.io
 DOMAIN-SUFFIX,tarr.uspto.gov
 DOMAIN-SUFFIX,taup.net

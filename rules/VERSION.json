@@ -1,0 +1,37 @@
+{
+ "counts": {
+  "AI-CN": 340,
+  "AI-Global": 491,
+  "Amazon": 240,
+  "Apple": 1120,
+  "CN-Access": 713,
+  "China": 9152,
+  "ChinaIPs": 5404,
+  "ChinaIPs-v4": 4111,
+  "Cloudflare": 74,
+  "Discord": 28,
+  "GitHub": 66,
+  "Google": 945,
+  "Lan": 141,
+  "Meta": 559,
+  "Microsoft": 690,
+  "Netflix": 24,
+  "PayPal": 245,
+  "Proxy": 3952,
+  "ProxyFull": 26139,
+  "Reddit": 13,
+  "Spotify": 28,
+  "Steam": 61,
+  "Telegram": 33,
+  "TikTok": 40,
+  "Wikipedia": 18,
+  "X": 29,
+  "YouTube": 178
+ },
+ "upstream_sha": {
+  "Loyalsoldier/geoip@release": "59a496cc9dccc27246a0642106218d0defd6a7fe",
+  "Loyalsoldier/surge-rules@release": "ce43c183e88e2763886d94e0471527329c9f9619",
+  "VPSDance/ai-proxy-rules@main": "893f83481a2a35d512f92ee45a645a9aa0027326",
+  "v2fly/domain-list-community@master": "2c22408bf551d648cad456c14499ca7a508e8952"
+ }
+}

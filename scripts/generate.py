@@ -21,11 +21,15 @@ try:
     SHA['VPSDance/ai-proxy-rules@main']=head_sha('VPSDance/ai-proxy-rules','main')
     # DLC tarball at locked SHA
     blob=fetch(f"https://codeload.github.com/v2fly/domain-list-community/tar.gz/{SHA['v2fly/domain-list-community@master']}")
+    dlc_root=os.path.realpath(os.path.join(SRC,'dlc'))
     with tarfile.open(fileobj=io.BytesIO(blob),mode='r:gz') as tf:
         for m in tf.getmembers():
             parts=m.name.split('/',1)
             if len(parts)==2 and parts[1].startswith('data/') and m.isfile():
-                dest=os.path.join(SRC,'dlc',parts[1]); os.makedirs(os.path.dirname(dest),exist_ok=True)
+                dest=os.path.realpath(os.path.join(SRC,'dlc',parts[1]))
+                if os.path.commonpath([dest,dlc_root])!=dlc_root:
+                    raise RuntimeError(f'DLC tarball path traversal blocked: {m.name}')
+                os.makedirs(os.path.dirname(dest),exist_ok=True)
                 open(dest,'wb').write(tf.extractfile(m).read())
     files_map={
       'proxy.txt':f"https://raw.githubusercontent.com/Loyalsoldier/surge-rules/{SHA['Loyalsoldier/surge-rules@release']}/ruleset/proxy.txt",
@@ -45,8 +49,10 @@ except Exception as e:
 DLC=os.path.join(SRC,'dlc','data')
 NOW=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M CST')
 stats=collections.Counter()
+DLC_NAME=re.compile(r'^[a-z0-9][a-z0-9._!\-]*$')
 def parse_dlc(name, exclude_includes=(), stack=()):
     """return list of (type,domain,is_cn); strict: missing/cycle raises"""
+    if not DLC_NAME.match(name): raise RuntimeError(f'DLC category/include name not whitelisted: {name!r}')
     if name in stack: raise RuntimeError(f'DLC include cycle: {" -> ".join(stack+(name,))}')
     out=[]
     path=os.path.join(DLC,name)
@@ -95,11 +101,10 @@ def parse_classical(path):
 IND={'YouTube':'youtube','Google':'google','GitHub':'github','Microsoft':'microsoft','Telegram':'telegram','Meta':'meta','X':'x','Netflix':'netflix','Spotify':'spotify','Discord':'discord','Steam':'steam','PayPal':'paypal','Amazon':'amazon','Cloudflare':'cloudflare','TikTok':'tiktok','Reddit':'reddit','Wikipedia':'wikimedia'}
 files={}; sources={}
 # independent + cn-access collection
-cn_access=set(); ind_raw={}
+cn_access=[]; ind_raw={}
 for fname,dlc in IND.items():
     e=parse_dlc(dlc); ind_raw[fname]=e
-    for t,d,cn in e:
-        if cn and '.' in d: cn_access.add((t,d))
+    cn_access+=[(t,d,cn) for t,d,cn in e if cn]
     files[fname]=clean(e); sources[fname]=f'v2fly DLC {dlc} (MIT)'
 # difference sets
 files['Google']-=files['YouTube']; files['Microsoft']-=files['GitHub']
@@ -107,9 +112,8 @@ files['Telegram']|=parse_classical(os.path.join(SRC,'telegramcidr.txt')); source
 # Apple minus beats
 apple_e=parse_dlc('apple',exclude_includes={'beats'})
 files['Apple']=clean(apple_e,drop_single_label_except={'apple'}); sources['Apple']='v2fly DLC apple excl. beats (MIT)'
-for t,d,cn in apple_e:
-    if cn and '.' in d: cn_access.add((t,d))
-files['CN-Access']=cn_access; sources['CN-Access']='@cn entries of independent sets + Apple from v2fly DLC (MIT)'
+cn_access+=[(t,d,cn) for t,d,cn in apple_e if cn]
+files['CN-Access']=clean(cn_access); sources['CN-Access']='@cn entries of independent sets + Apple from v2fly DLC (MIT)'
 # China
 # Manual supplements: domestic services missing from DLC cn (verified
 # mainland主体/服务, precise suffix, no overseas coverage).
@@ -133,8 +137,9 @@ for cidr in ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','127.0.0.0/8','169.25
 for cidr in ['::1/128','fe80::/10','fc00::/7']:
     lan.add(('IP-CIDR6',cidr))
 files['Lan']=lan; sources['Lan']='v2fly DLC private (MIT) + Loyalsoldier private.txt (GPL-3.0) + manual RFC1918/CGNAT (lancidr.txt 404 upstream)'
-# ChinaIPs
+# ChinaIPs (full, incl. IPv6) + ChinaIPs-v4 (IPv4-only clients)
 files['ChinaIPs']=parse_classical(os.path.join(SRC,'cn-ip.txt')); sources['ChinaIPs']='Loyalsoldier geoip surge/cn.txt (GPL-3.0)'
+files['ChinaIPs-v4']={(t,d) for t,d in files['ChinaIPs'] if t!='IP-CIDR6'}; sources['ChinaIPs-v4']='Loyalsoldier geoip surge/cn.txt IPv4 only (GPL-3.0)'
 # ProxyFull / Proxy
 proxy_base=parse_classical(os.path.join(SRC,'proxy.txt'))
 apple_suffixes={d for t,d in files['Apple'] if t=='DOMAIN-SUFFIX'}
@@ -191,6 +196,7 @@ for t,d in gfw_base:
     if t in ('DOMAIN','DOMAIN-SUFFIX') and ('.' not in d or d in INFRA or under(d,apple_suffixes)):
         stats['proxy_excluded_apple_infra']+=1; continue
     if (t,d) in cover_exact: stats['proxy_removed_exact']+=1; continue
+    if (t,d) in china: stats['proxy_removed_china_exact']+=1; continue
     if t in ('DOMAIN','DOMAIN-SUFFIX') and under(d,cover) and d not in cover:
         stats['proxy_removed_subset']+=1; continue
     if t=='DOMAIN-SUFFIX' and any(x.endswith('.'+d) for x in ind_domains):
@@ -199,19 +205,37 @@ for t,d in gfw_base:
 files['Proxy']=proxy; sources['Proxy']='Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)'
 TMPOUT=os.path.join(WORK,'out'); os.makedirs(TMPOUT)
 # write
-order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs']
-assert len(order)==26, len(order)
+order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-v4']
+assert len(order)==27, len(order)
 def fmt(t,d):
     return f"{t},{d},no-resolve" if t.startswith('IP-CIDR') else f"{t},{d}"
 counts={}
 for name in order:
     rules=sorted(files[name],key=lambda x:(x[0],x[1])); counts[name]=len(rules)
+    body=[fmt(t,d) for t,d in rules]
+    # M1: unchanged rule body keeps the old GENERATED timestamp, so a
+    # no-change weekly run produces no diff (and heartbeat stays reachable)
+    gen=NOW; old_path=os.path.join(OUT,name+'.list')
+    if os.path.exists(old_path):
+        old_lines=[l.rstrip('\n') for l in open(old_path)]
+        old_body=[l for l in old_lines if l.strip() and not l.startswith('#')]
+        old_gen=[l[len('# GENERATED: '):] for l in old_lines if l.startswith('# GENERATED: ')]
+        if old_body==body and old_gen: gen=old_gen[0]
     lic='GPL-3.0' if 'GPL' in sources[name] else 'MIT'
     with open(os.path.join(TMPOUT,name+'.list'),'w') as fh:
-        fh.write(f"# {name}.list - loon_plugins Loon rules\n# SOURCE: {sources[name]}\n# LICENSE: {lic}\n# COUNT: {len(rules)}\n# GENERATED: {NOW}\n")
+        fh.write(f"# {name}.list - loon_plugins Loon rules\n# SOURCE: {sources[name]}\n# LICENSE: {lic}\n# COUNT: {len(rules)}\n# GENERATED: {gen}\n")
         if name=='Proxy': fh.write(f"# ORDER-CRITICAL parent suffixes retained: {len(order_critical)} (independent sets must precede Proxy)\n# USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull\n")
         if name=='ProxyFull': fh.write("# USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy\n")
-        for t,d in rules: fh.write(fmt(t,d)+'\n')
+        for l in body: fh.write(l+'\n')
+# M2: upstream provenance on disk (Actions logs expire). Deterministic
+# content (no timestamp) so it only changes when upstream/counts change.
+version={'upstream_sha':SHA,'counts':counts}
+version_text=json.dumps(version,ensure_ascii=False,indent=1,sort_keys=True)+'\n'
+old_version=os.path.join(OUT,'VERSION.json')
+if os.path.exists(old_version) and open(old_version).read()==version_text:
+    shutil.copyfile(old_version,os.path.join(TMPOUT,'VERSION.json'))
+else:
+    open(os.path.join(TMPOUT,'VERSION.json'),'w').write(version_text)
 # validation
 pat=re.compile(r'^(DOMAIN|DOMAIN-SUFFIX),[a-z0-9._\-]+$|^(IP-CIDR|IP-CIDR6),[0-9a-fA-F:./]+,no-resolve$')
 invalid=[]
@@ -222,24 +246,38 @@ for name in order:
 
 # guardrails: count drift vs existing, sentinel checks; fail keeps previous
 seq=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','China']
-def match(domain):
-    for name in seq:
+seq_pf=[('ProxyFull' if n=='Proxy' else n) for n in seq]
+def match(domain,sequence=seq):
+    for name in sequence:
         for t,d in files[name]:
             if t=='DOMAIN' and domain==d: return name
             if t=='DOMAIN-SUFFIX' and (domain==d or domain.endswith('.'+d)): return name
     return 'FINAL/GEOIP'
-expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram','www.xigua.com':'China','www.idlefish.com':'China','oss-cn-beijing.aliyuncs.com':'China'}
+expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram','www.xigua.com':'China','www.idlefish.com':'China','oss-cn-beijing.aliyuncs.com':'China','c.mi.com':'China','taptap.io':'China'}
+# L3: ProxyFull-mode sentinels (blacklist: FINAL=direct)
+expected_pf={'www.baidu.com':'China','www.bbc.com':'ProxyFull','www.nytimes.com':'ProxyFull','www.apple.com':'CN-Access'}
 errors=[]
 if invalid: errors.append(f'invalid rules: {invalid[:5]}')
 for dom,want in expected.items():
     got=match(dom)
     if got!=want: errors.append(f'sentinel {dom}: got {got}, want {want}')
+for dom,want in expected_pf.items():
+    got=match(dom,seq_pf)
+    if got!=want: errors.append(f'sentinel(ProxyFull) {dom}: got {got}, want {want}')
+# L3: ChinaIPs / ChinaIPs-v4 sentinels
+import ipaddress
+def ip_in(ip,rules):
+    addr=ipaddress.ip_address(ip)
+    return any(addr in ipaddress.ip_network(d) for t,d in rules if t.startswith('IP-CIDR'))
+if not ip_in('223.5.5.5',files['ChinaIPs']): errors.append('sentinel ChinaIPs: 223.5.5.5 not covered')
+if not ip_in('223.5.5.5',files['ChinaIPs-v4']): errors.append('sentinel ChinaIPs-v4: 223.5.5.5 not covered')
+if any(t=='IP-CIDR6' for t,d in files['ChinaIPs-v4']): errors.append('ChinaIPs-v4 contains IP-CIDR6')
+if not any(t=='IP-CIDR6' for t,d in files['ChinaIPs']): errors.append('ChinaIPs lost its IPv6 ranges')
 for name in order:
     old_path=os.path.join(OUT,name+'.list')
     if os.path.exists(old_path):
         old=sum(1 for l in open(old_path) if l.strip() and not l.startswith('#'))
-        if name=='CN-Access' and old==416: pass  # intentional 2026-12-26: +Apple @cn
-        elif old and abs(counts[name]-old)>max(old*0.2,50):
+        if old and abs(counts[name]-old)>max(old*0.2,50):
             errors.append(f'count drift {name}: {old} -> {counts[name]}')
     if counts[name]==0: errors.append(f'empty {name}')
 if errors:

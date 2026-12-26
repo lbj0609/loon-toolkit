@@ -1,6 +1,6 @@
 # NOTICE — 数据源与许可证
 
-`rules/` 下规则文件由 `scripts/generate.py` 从下列上游生成，每周自动更新（GitHub Actions），生成时记录上游 commit SHA 于脚本输出。
+`rules/` 下规则文件由 `scripts/generate.py` 从下列上游生成，每周自动更新（GitHub Actions），上游 commit SHA 与各文件条数记录于 `rules/VERSION.json`。
 
 | 上游 | 用途 | 许可证 |
 | --- | --- | --- |
