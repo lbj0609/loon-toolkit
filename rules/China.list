@@ -1,8 +1,8 @@
 # China.list - loon_plugins Loon rules
-# SOURCE: v2fly DLC cn (MIT)
+# SOURCE: v2fly DLC cn (MIT) + manual domestic supplements
 # LICENSE: MIT
-# COUNT: 9146
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 9152
+# GENERATED: 2026-12-26 22:25 CST
 DOMAIN,account-cn.alibabacloud.com
 DOMAIN,ads3-normal-hl.zijieapi.com
 DOMAIN,ads3-normal.zijieapi.com
@@ -925,6 +925,7 @@ DOMAIN-SUFFIX,aliyun-iot-share.com
 DOMAIN-SUFFIX,aliyun.com
 DOMAIN-SUFFIX,aliyuncdn.com
 DOMAIN-SUFFIX,aliyuncdn.net
+DOMAIN-SUFFIX,aliyuncs.com
 DOMAIN-SUFFIX,aliyundrive.cloud
 DOMAIN-SUFFIX,aliyundrive.com
 DOMAIN-SUFFIX,aliyundrive.net
@@ -4293,6 +4294,7 @@ DOMAIN-SUFFIX,idazhe.net
 DOMAIN-SUFFIX,idcgcloudcs.com
 DOMAIN-SUFFIX,idcquan.com
 DOMAIN-SUFFIX,idea123.cn
+DOMAIN-SUFFIX,idlefish.com
 DOMAIN-SUFFIX,idongdong.com
 DOMAIN-SUFFIX,idonguapi.cn
 DOMAIN-SUFFIX,idonguapi.com
@@ -5255,6 +5257,7 @@ DOMAIN-SUFFIX,lingnanpass.com
 DOMAIN-SUFFIX,lingshoujia.com
 DOMAIN-SUFFIX,lingxigames.com
 DOMAIN-SUFFIX,lingxing.com
+DOMAIN-SUFFIX,lingyiwanwu.com
 DOMAIN-SUFFIX,linka2a.net
 DOMAIN-SUFFIX,linkflowtech.com
 DOMAIN-SUFFIX,linkheer.com
@@ -6338,6 +6341,7 @@ DOMAIN-SUFFIX,qcloudmarket.com
 DOMAIN-SUFFIX,qcloudns.com
 DOMAIN-SUFFIX,qcloudsmartiot.com
 DOMAIN-SUFFIX,qcloudtcic.com
+DOMAIN-SUFFIX,qcloudteo.com
 DOMAIN-SUFFIX,qcloudtiw.com
 DOMAIN-SUFFIX,qcloudtrip.com
 DOMAIN-SUFFIX,qcloudtt.com
@@ -7557,6 +7561,7 @@ DOMAIN-SUFFIX,todesk.com
 DOMAIN-SUFFIX,tokyotrial.cn
 DOMAIN-SUFFIX,tol.vip
 DOMAIN-SUFFIX,tom.com
+DOMAIN-SUFFIX,tongcheng.com
 DOMAIN-SUFFIX,tongdun.net
 DOMAIN-SUFFIX,tongfangpc.com
 DOMAIN-SUFFIX,tongkask.com
@@ -8485,6 +8490,7 @@ DOMAIN-SUFFIX,xiayx.com
 DOMAIN-SUFFIX,xiazaiba.com
 DOMAIN-SUFFIX,xiberia.net
 DOMAIN-SUFFIX,xiezuocat.com
+DOMAIN-SUFFIX,xigua.com
 DOMAIN-SUFFIX,xiguaapp.cn
 DOMAIN-SUFFIX,xiguaapp.com
 DOMAIN-SUFFIX,xiguacity.cn

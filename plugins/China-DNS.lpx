@@ -481,6 +481,23 @@ aliyun.com = server:https://223.5.5.5/dns-query
 # 阿里云服务（含灵积 DashScope）
 aliyuncs.com = server:https://223.5.5.5/dns-query
 *.aliyuncs.com = server:https://223.5.5.5/dns-query
+# 国内 AI 次级 / CDN 域名（与 AI-CN 规则集对齐）
+cozecdn.com = server:https://223.5.5.5/dns-query
+*.cozecdn.com = server:https://223.5.5.5/dns-query
+doubaocdn.com = server:https://223.5.5.5/dns-query
+*.doubaocdn.com = server:https://223.5.5.5/dns-query
+deepseeksvc.com = server:https://223.5.5.5/dns-query
+*.deepseeksvc.com = server:https://223.5.5.5/dns-query
+tencentcloudapi.com = server:https://223.5.5.5/dns-query
+*.tencentcloudapi.com = server:https://223.5.5.5/dns-query
+xf-yun.com = server:https://223.5.5.5/dns-query
+*.xf-yun.com = server:https://223.5.5.5/dns-query
+byteimg.com = server:https://223.5.5.5/dns-query
+*.byteimg.com = server:https://223.5.5.5/dns-query
+baidubce.com = server:https://223.5.5.5/dns-query
+*.baidubce.com = server:https://223.5.5.5/dns-query
+jianying.com = server:https://223.5.5.5/dns-query
+*.jianying.com = server:https://223.5.5.5/dns-query
 
 # ============================================================
 # 国内视频 / 云与 CDN（补齐）

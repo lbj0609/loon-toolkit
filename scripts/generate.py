@@ -111,13 +111,17 @@ for t,d,cn in apple_e:
     if cn and '.' in d: cn_access.add((t,d))
 files['CN-Access']=cn_access; sources['CN-Access']='@cn entries of independent sets + Apple from v2fly DLC (MIT)'
 # China
+# Manual supplements: domestic services missing from DLC cn (verified
+# mainland主体/服务, precise suffix, no overseas coverage).
+CHINA_MANUAL={'aliyuncs.com','xigua.com','idlefish.com','tongcheng.com','lingyiwanwu.com','qcloudteo.com'}
 china_e=parse_dlc('cn')
 china=set()
 for t,d,cn in china_e:
     if '.' not in d and d!='cn': stats['china_dropped_wide_tld']+=1; continue
     if d in INFRA: continue
     china.add((t,d))
-files['China']=china; sources['China']='v2fly DLC cn (MIT)'
+china|={('DOMAIN-SUFFIX',d) for d in CHINA_MANUAL}
+files['China']=china; sources['China']='v2fly DLC cn (MIT) + manual domestic supplements'
 # AI
 files['AI-CN']=parse_classical(os.path.join(SRC,'ai-cn.list')); sources['AI-CN']='VPSDance ai-proxy-rules cn.list (MIT)'
 files['AI-Global']=parse_classical(os.path.join(SRC,'ai-global.list'))-files['AI-CN']; sources['AI-Global']='VPSDance ai-proxy-rules global.list minus AI-CN overlap (MIT)'
@@ -224,7 +228,7 @@ def match(domain):
             if t=='DOMAIN' and domain==d: return name
             if t=='DOMAIN-SUFFIX' and (domain==d or domain.endswith('.'+d)): return name
     return 'FINAL/GEOIP'
-expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram'}
+expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram','www.xigua.com':'China','www.idlefish.com':'China','oss-cn-beijing.aliyuncs.com':'China'}
 errors=[]
 if invalid: errors.append(f'invalid rules: {invalid[:5]}')
 for dom,want in expected.items():
