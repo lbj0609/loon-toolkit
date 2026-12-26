@@ -1,7 +1,9 @@
 #!name = 国内及 Apple 域名阿里 DNS
-#!desc = 国内常见域名及 Apple 域名指定阿里 DoH；未命中规则的域名沿用 Loon 主配置默认 DNS。
+#!desc = 国内域名及 Apple 全部域名指定阿里 DoH 解析；未命中域名沿用 Loon 主配置默认 DNS（建议设为 Cloudflare 1.1.1.1 DoH）。
 #!author = lbj0609
 #!homepage = https://github.com/lbj0609/loon_plugins
+#!date = 2026-12-26
+#!tag = DNS, China, Apple
 
 [Host]
 # 仅对下列命中域名指定阿里 DoH；其他域名不在此处指定，
@@ -38,6 +40,43 @@ me.com = server:https://223.5.5.5/dns-query
 *.me.com = server:https://223.5.5.5/dns-query
 mac.com = server:https://223.5.5.5/dns-query
 *.mac.com = server:https://223.5.5.5/dns-query
+
+# Apple 官方服务 / 品牌域名（补齐）
+aaplimg.com = server:https://223.5.5.5/dns-query
+*.aaplimg.com = server:https://223.5.5.5/dns-query
+apple-livephotoskit.com = server:https://223.5.5.5/dns-query
+*.apple-livephotoskit.com = server:https://223.5.5.5/dns-query
+apzones.com = server:https://223.5.5.5/dns-query
+*.apzones.com = server:https://223.5.5.5/dns-query
+axm-usercontent-apple.com = server:https://223.5.5.5/dns-query
+*.axm-usercontent-apple.com = server:https://223.5.5.5/dns-query
+appleschoolcontent.com = server:https://223.5.5.5/dns-query
+*.appleschoolcontent.com = server:https://223.5.5.5/dns-query
+cdn-apple-mapkit.com = server:https://223.5.5.5/dns-query
+*.cdn-apple-mapkit.com = server:https://223.5.5.5/dns-query
+apple-dns.com = server:https://223.5.5.5/dns-query
+*.apple-dns.com = server:https://223.5.5.5/dns-query
+appstore.com = server:https://223.5.5.5/dns-query
+*.appstore.com = server:https://223.5.5.5/dns-query
+apple.co = server:https://223.5.5.5/dns-query
+*.apple.co = server:https://223.5.5.5/dns-query
+appleid.com = server:https://223.5.5.5/dns-query
+*.appleid.com = server:https://223.5.5.5/dns-query
+shazam.com = server:https://223.5.5.5/dns-query
+*.shazam.com = server:https://223.5.5.5/dns-query
+beatsbydre.com = server:https://223.5.5.5/dns-query
+*.beatsbydre.com = server:https://223.5.5.5/dns-query
+appletv.com = server:https://223.5.5.5/dns-query
+*.appletv.com = server:https://223.5.5.5/dns-query
+appsto.re = server:https://223.5.5.5/dns-query
+*.appsto.re = server:https://223.5.5.5/dns-query
+applemusic.com = server:https://223.5.5.5/dns-query
+*.applemusic.com = server:https://223.5.5.5/dns-query
+icloud-isupport.com = server:https://223.5.5.5/dns-query
+*.icloud-isupport.com = server:https://223.5.5.5/dns-query
+discussionsapple.com = server:https://223.5.5.5/dns-query
+*.discussionsapple.com = server:https://223.5.5.5/dns-query
+*.apple = server:https://223.5.5.5/dns-query
 
 # ============================================================
 # 中国大陆服务
@@ -394,3 +433,83 @@ csair.com = server:https://223.5.5.5/dns-query
 airchina.com = server:https://223.5.5.5/dns-query
 *.airchina.com = server:https://223.5.5.5/dns-query
 
+
+# ============================================================
+# 国内 AI 服务
+# 仅国内版域名；kimi.ai / qwen.ai 等国际版不在此列，走默认 DNS。
+# ============================================================
+
+# DeepSeek
+deepseek.com = server:https://223.5.5.5/dns-query
+*.deepseek.com = server:https://223.5.5.5/dns-query
+# 豆包
+doubao.com = server:https://223.5.5.5/dns-query
+*.doubao.com = server:https://223.5.5.5/dns-query
+# Kimi（国内版）
+kimi.com = server:https://223.5.5.5/dns-query
+*.kimi.com = server:https://223.5.5.5/dns-query
+# 千问（国内版）
+qianwen.com = server:https://223.5.5.5/dns-query
+*.qianwen.com = server:https://223.5.5.5/dns-query
+# 火山引擎
+volcengine.com = server:https://223.5.5.5/dns-query
+*.volcengine.com = server:https://223.5.5.5/dns-query
+# 火山方舟
+volces.com = server:https://223.5.5.5/dns-query
+*.volces.com = server:https://223.5.5.5/dns-query
+# MiniMax（国内站）
+minimaxi.com = server:https://223.5.5.5/dns-query
+*.minimaxi.com = server:https://223.5.5.5/dns-query
+# 海螺 AI
+hailuoai.com = server:https://223.5.5.5/dns-query
+*.hailuoai.com = server:https://223.5.5.5/dns-query
+# 阶跃星辰
+stepfun.com = server:https://223.5.5.5/dns-query
+*.stepfun.com = server:https://223.5.5.5/dns-query
+# 百川智能
+baichuan-ai.com = server:https://223.5.5.5/dns-query
+*.baichuan-ai.com = server:https://223.5.5.5/dns-query
+# 零一万物
+lingyiwanwu.com = server:https://223.5.5.5/dns-query
+*.lingyiwanwu.com = server:https://223.5.5.5/dns-query
+# 商汤
+sensetime.com = server:https://223.5.5.5/dns-query
+*.sensetime.com = server:https://223.5.5.5/dns-query
+# 阿里云（含通义/百炼）
+aliyun.com = server:https://223.5.5.5/dns-query
+*.aliyun.com = server:https://223.5.5.5/dns-query
+# 阿里云服务（含灵积 DashScope）
+aliyuncs.com = server:https://223.5.5.5/dns-query
+*.aliyuncs.com = server:https://223.5.5.5/dns-query
+
+# ============================================================
+# 国内视频 / 云与 CDN（补齐）
+# ============================================================
+
+# 爱奇艺
+iqiyi.com = server:https://223.5.5.5/dns-query
+*.iqiyi.com = server:https://223.5.5.5/dns-query
+# 爱奇艺
+qiyi.com = server:https://223.5.5.5/dns-query
+*.qiyi.com = server:https://223.5.5.5/dns-query
+# 优酷
+youku.com = server:https://223.5.5.5/dns-query
+*.youku.com = server:https://223.5.5.5/dns-query
+# 芒果 TV
+mgtv.com = server:https://223.5.5.5/dns-query
+*.mgtv.com = server:https://223.5.5.5/dns-query
+# 西瓜视频
+xigua.com = server:https://223.5.5.5/dns-query
+*.xigua.com = server:https://223.5.5.5/dns-query
+# 百度静态 CDN
+bdstatic.com = server:https://223.5.5.5/dns-query
+*.bdstatic.com = server:https://223.5.5.5/dns-query
+# 百度云 BOS
+bcebos.com = server:https://223.5.5.5/dns-query
+*.bcebos.com = server:https://223.5.5.5/dns-query
+# 字节 CDN
+bytecdn.com = server:https://223.5.5.5/dns-query
+*.bytecdn.com = server:https://223.5.5.5/dns-query
+# 字节静态资源
+bytednsdoc.com = server:https://223.5.5.5/dns-query
+*.bytednsdoc.com = server:https://223.5.5.5/dns-query
