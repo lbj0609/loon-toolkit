@@ -1,0 +1,7 @@
+# GeoIP-CN.list - loon_plugins Loon rules
+# SOURCE: manual single rule; resolved by client geoip-url database
+# LICENSE: MIT
+# COUNT: 1
+# GENERATED: 2026-12-27 07:45 CST
+# USAGE: subscribe DIRECT, place last before FINAL (after ChinaIPs/ChinaIPs-IPv4) so domain sets decide first and GEOIP only catches unmatched domestic IPs
+GEOIP,CN

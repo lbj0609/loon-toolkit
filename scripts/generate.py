@@ -210,8 +210,9 @@ for t,d in gfw_base:
 files['Proxy']=proxy; sources['Proxy']='Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)'
 TMPOUT=os.path.join(WORK,'out'); os.makedirs(TMPOUT)
 # write
-order=['Lan','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-IPv4']
-assert len(order)==26, len(order)
+files['GeoIP-CN']={('GEOIP','CN')}; sources['GeoIP-CN']='manual single rule; resolved by client geoip-url database'
+order=['Lan','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-IPv4','GeoIP-CN']
+assert len(order)==27, len(order)
 def fmt(t,d):
     return f"{t},{d},no-resolve" if t.startswith('IP-CIDR') else f"{t},{d}"
 counts={}
@@ -230,6 +231,7 @@ for name in order:
     with open(os.path.join(TMPOUT,name+'.list'),'w') as fh:
         fh.write(f"# {name}.list - loon_plugins Loon rules\n# SOURCE: {sources[name]}\n# LICENSE: {lic}\n# COUNT: {len(rules)}\n# GENERATED: {gen}\n")
         if name=='Proxy': fh.write(f"# ORDER-CRITICAL parent suffixes retained: {len(order_critical)} (independent sets must precede Proxy)\n# USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull\n")
+        if name=='GeoIP-CN': fh.write('# USAGE: subscribe DIRECT, place last before FINAL (after ChinaIPs/ChinaIPs-IPv4) so domain sets decide first and GEOIP only catches unmatched domestic IPs\n')
         if name=='ProxyFull': fh.write("# USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy\n")
         for l in body: fh.write(l+'\n')
 # M2: upstream provenance on disk (Actions logs expire). Deterministic
@@ -242,7 +244,7 @@ if os.path.exists(old_version) and open(old_version).read()==version_text:
 else:
     open(os.path.join(TMPOUT,'VERSION.json'),'w').write(version_text)
 # validation
-pat=re.compile(r'^(DOMAIN|DOMAIN-SUFFIX),[a-z0-9._\-]+$|^(IP-CIDR|IP-CIDR6),[0-9a-fA-F:./]+,no-resolve$')
+pat=re.compile(r'^(DOMAIN|DOMAIN-SUFFIX),[a-z0-9._\-]+$|^(IP-CIDR|IP-CIDR6),[0-9a-fA-F:./]+,no-resolve$|^GEOIP,[A-Z]{2}$')
 invalid=[]
 for name in order:
     lines=[l.strip() for l in open(os.path.join(TMPOUT,name+'.list')) if l.strip() and not l.startswith('#')]
@@ -278,6 +280,7 @@ if not ip_in('223.5.5.5',files['ChinaIPs']): errors.append('sentinel ChinaIPs: 2
 if not ip_in('223.5.5.5',files['ChinaIPs-IPv4']): errors.append('sentinel ChinaIPs-IPv4: 223.5.5.5 not covered')
 if any(t=='IP-CIDR6' for t,d in files['ChinaIPs-IPv4']): errors.append('ChinaIPs-IPv4 contains IP-CIDR6')
 if not any(t=='IP-CIDR6' for t,d in files['ChinaIPs']): errors.append('ChinaIPs lost its IPv6 ranges')
+if files['GeoIP-CN']!={('GEOIP','CN')}: errors.append('sentinel GeoIP-CN: must be exactly GEOIP,CN')
 for name in order:
     old_path=os.path.join(OUT,name+'.list')
     if os.path.exists(old_path):

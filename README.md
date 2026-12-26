@@ -32,6 +32,7 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | [China.list](rules/China.list) | 9059 | 国内域名全量（已剔除与代理独立集/AI-Global 重叠的同厂域名） |
 | [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合，含 IPv6 段 1293 条） |
 | [ChinaIPs-IPv4.list](rules/ChinaIPs-IPv4.list) | 4111 | 国内 IP 段（仅 IPv4，供仅 IPv4 客户端用，与 ChinaIPs 二选一） |
+| [GeoIP-CN.list](rules/GeoIP-CN.list) | 1 | GEOIP,CN 单条：国内 IP 兜底直连，须放最后（FINAL 前），依赖客户端 geoip 数据库 |
 
 条数为生成时快照，以文件头 `# COUNT:` 为准。
 
@@ -43,9 +44,9 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 ### 推荐排序（顺序即优先级）
 
-本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs 或 ChinaIPs-IPv4（DIRECT，二选一；仅 IPv4 客户端用 ChinaIPs-IPv4）→ GEOIP,CN（DIRECT）→ FINAL
+本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs 或 ChinaIPs-IPv4（DIRECT，二选一；仅 IPv4 客户端用 ChinaIPs-IPv4）→ GeoIP-CN（DIRECT，最后）→ FINAL
 
-注意：独立集必须排在 Proxy 之前（Proxy 保留了少量 order-critical 父后缀）；Apple 建议全直连。同厂统一原则：同一公司的域名不拆分走向（如 Google/Microsoft 的中国接入点域名也随独立集走代理，Apple 全部直连），不设 CN-Access 类接入点直连集。
+注意：独立集必须排在 Proxy 之前（Proxy 保留了少量 order-critical 父后缀）；Apple 建议全直连。同厂统一原则：同一公司的域名不拆分走向（如 Google/Microsoft 的中国接入点域名也随独立集走代理，Apple 全部直连），不设 CN-Access 类接入点直连集。GeoIP-CN 必须放最后：先由域名集定走向，最后才用 GEOIP 兜未命中的国内 IP，避免本地高优先级 GEOIP 抢走解析到国内 IP 的独立集域名。
 
 ### 订阅链接
 
