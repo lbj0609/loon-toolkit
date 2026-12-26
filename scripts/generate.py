@@ -45,20 +45,19 @@ except Exception as e:
 DLC=os.path.join(SRC,'dlc','data')
 NOW=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M CST')
 stats=collections.Counter()
-def parse_dlc(name, exclude_includes=(), seen=None):
-    """return list of (type,domain,is_cn) type DOMAIN/DOMAIN-SUFFIX"""
-    if seen is None: seen=set()
-    if name in seen: return []
-    seen.add(name); out=[]
+def parse_dlc(name, exclude_includes=(), stack=()):
+    """return list of (type,domain,is_cn); strict: missing/cycle raises"""
+    if name in stack: raise RuntimeError(f'DLC include cycle: {" -> ".join(stack+(name,))}')
+    out=[]
     path=os.path.join(DLC,name)
-    if not os.path.exists(path): stats[f'missing_dlc:{name}']+=1; return out
+    if not os.path.exists(path): raise RuntimeError(f'DLC required category/include missing: {name}')
     for raw in open(path,encoding='utf-8',errors='ignore'):
         line=raw.strip()
         if not line or line.startswith('#'): continue
         if line.startswith('include:'):
             inc=line[8:].split()[0]
             if inc in exclude_includes: stats[f'excluded_include:{inc}']+=1; continue
-            out+=parse_dlc(inc,exclude_includes,seen); continue
+            out+=parse_dlc(inc,exclude_includes,stack+(name,)); continue
         parts=line.split(); token=parts[0]; attrs=[p[1:] for p in parts[1:] if p.startswith('@')]
         is_cn='cn' in attrs
         if token.startswith('keyword:') or token.startswith('regexp:'):
@@ -104,7 +103,9 @@ files['Telegram']|=parse_classical(os.path.join(SRC,'telegramcidr.txt')); source
 # Apple minus beats
 apple_e=parse_dlc('apple',exclude_includes={'beats'})
 files['Apple']=clean(apple_e,drop_single_label_except={'apple'}); sources['Apple']='v2fly DLC apple excl. beats (MIT)'
-files['CN-Access']=cn_access; sources['CN-Access']='@cn entries of independent sets from v2fly DLC (MIT)'
+for t,d,cn in apple_e:
+    if cn and '.' in d: cn_access.add((t,d))
+files['CN-Access']=cn_access; sources['CN-Access']='@cn entries of independent sets + Apple from v2fly DLC (MIT)'
 # China
 china_e=parse_dlc('cn')
 china=set()
@@ -138,7 +139,33 @@ for t,d in proxy_base:
         stats['proxyfull_excluded_apple_infra']+=1; continue
     pf.add((t,d))
 pf|=files['AI-Global']
-files['ProxyFull']=pf; sources['ProxyFull']='Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra + AI-Global'
+# ProxyFull vs China conflict: drop exact repeats and China subsets;
+# parent suffixes covering China domains cannot be split safely -> keep + report
+china_suffixes={d for t,d in china if t=='DOMAIN-SUFFIX'}
+pf_manual=[]
+pf2=set()
+for t,d in pf:
+    if (t,d) in china: stats['proxyfull_removed_china_exact']+=1; continue
+    if t in ('DOMAIN','DOMAIN-SUFFIX') and under(d,china_suffixes) and d not in china_suffixes:
+        stats['proxyfull_removed_china_subset']+=1; continue
+    if t=='DOMAIN-SUFFIX' and d in SHARED_CDN:
+        stats['proxyfull_removed_shared_cdn_parent']+=1; continue
+    if t=='DOMAIN-SUFFIX' and any(x.endswith('.'+d) for _,x in china):
+        pf_manual.append(d)
+    pf2.add((t,d))
+pf=pf2
+files['ProxyFull']=pf; sources['ProxyFull']='Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra/China exact+subset + AI-Global'
+# China conflict report: vs independent sets, AI-Global, parent suffixes.
+# Handling for all: ordering (independent/AI-Global/Proxy before China) wins;
+# China entries kept so users not subscribing those sets still get direct.
+conflicts=[]
+for other in list(IND)+['AI-Global']:
+    exact=sorted(china & files[other])
+    o_suf={d for t,d in files[other] if t=='DOMAIN-SUFFIX'}
+    subset=sorted((t,d) for t,d in china if (t,d) not in files[other] and under(d,o_suf) and d not in o_suf)
+    parent=sorted(d for t,d in china if t=='DOMAIN-SUFFIX' and any(x.endswith('.'+d) for _,x in files[other]))
+    if exact or subset or parent:
+        conflicts.append({'set':other,'exact':[f'{t},{d}' for t,d in exact],'china_subset_of_set':[f'{t},{d}' for t,d in subset],'china_parent_suffix':parent,'handling':'kept in China; ordering puts '+other+' before China so proxy wins when subscribed'})
 # Proxy slim: Loyalsoldier gfw.txt skeleton (whitelist anti-misdirect shield;
 # FINAL=proxy covers the rest). ProxyFull above stays full proxy.txt skeleton
 # for blacklist-mode users (FINAL=direct).
@@ -191,7 +218,7 @@ def match(domain):
             if t=='DOMAIN' and domain==d: return name
             if t=='DOMAIN-SUFFIX' and (domain==d or domain.endswith('.'+d)): return name
     return 'FINAL/GEOIP'
-expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'Apple','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram'}
+expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram'}
 errors=[]
 if invalid: errors.append(f'invalid rules: {invalid[:5]}')
 for dom,want in expected.items():
@@ -201,12 +228,19 @@ for name in order:
     old_path=os.path.join(OUT,name+'.list')
     if os.path.exists(old_path):
         old=sum(1 for l in open(old_path) if l.strip() and not l.startswith('#'))
-        if old and abs(counts[name]-old)>max(old*0.2,50):
+        if name=='CN-Access' and old==416: pass  # intentional 2026-12-26: +Apple @cn
+        elif old and abs(counts[name]-old)>max(old*0.2,50):
             errors.append(f'count drift {name}: {old} -> {counts[name]}')
     if counts[name]==0: errors.append(f'empty {name}')
 if errors:
     print('GUARDRAIL FAILED, keeping previous rules:',*errors,sep='\n',file=sys.stderr); sys.exit(1)
-os.makedirs(OUT,exist_ok=True)
-for name in order:
-    shutil.move(os.path.join(TMPOUT,name+'.list'),os.path.join(OUT,name+'.list'))
-print(json.dumps({'counts':counts,'total':sum(counts.values()),'upstream_sha':SHA,'stats':dict(stats)},ensure_ascii=False,indent=1))
+# atomic-ish publish: all files generated+validated in TMPOUT first,
+# then swap whole rules dir so no new/old mix on failure above
+staging=OUT+'.staging'; old=OUT+'.old'
+for p in (staging,old):
+    if os.path.isdir(p): shutil.rmtree(p)
+shutil.copytree(TMPOUT,staging)
+if os.path.isdir(OUT): os.rename(OUT,old)
+os.rename(staging,OUT)
+if os.path.isdir(old): shutil.rmtree(old)
+print(json.dumps({'counts':counts,'total':sum(counts.values()),'upstream_sha':SHA,'stats':dict(stats),'proxyfull_manual_parent_suffixes':sorted(pf_manual),'china_conflicts':conflicts},ensure_ascii=False,indent=1))

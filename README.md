@@ -7,7 +7,7 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | 文件 | 条数 | 说明 |
 | --- | ---: | --- |
 | [Lan.list](rules/Lan.list) | 141 | 局域网/私有地址 |
-| [CN-Access.list](rules/CN-Access.list) | 416 | 独立集的中国接入点（@cn） |
+| [CN-Access.list](rules/CN-Access.list) | 713 | 独立集的中国接入点（@cn） |
 | [Apple.list](rules/Apple.list) | 1120 | Apple 全量（扣 beats 防御域名） |
 | [AI-CN.list](rules/AI-CN.list) | 340 | 国内 AI |
 | [AI-Global.list](rules/AI-Global.list) | 491 | 国外 AI |
@@ -28,8 +28,8 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | [TikTok.list](rules/TikTok.list) | 40 | TikTok 独立集 |
 | [Reddit.list](rules/Reddit.list) | 13 | Reddit 独立集 |
 | [Wikipedia.list](rules/Wikipedia.list) | 18 | Wikipedia 独立集 |
-| [Proxy.list](rules/Proxy.list) | 3956 | 精简版：白名单防误直连盾 |
-| [ProxyFull.list](rules/ProxyFull.list) | 26392 | 全量版：黑名单模式境外名单 |
+| [Proxy.list](rules/Proxy.list) | 3956 | 精简版：白名单防误直连盾（非严格余量差集） |
+| [ProxyFull.list](rules/ProxyFull.list) | 26143 | 全量版：黑名单模式境外名单 |
 | [China.list](rules/China.list) | 9146 | 国内域名全量 |
 | [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合） |
 
@@ -37,7 +37,7 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 ### 两种用法（二选一，Proxy 与 ProxyFull 禁同订）
 
-**白名单模式（推荐）**：国内直连、其余全走代理。订 `Proxy.list`（精简盾，排在 China 前防境外域名被误判直连），`FINAL` 指向你的代理策略组。漏掉的境外域名落 FINAL 照样走代理。
+**白名单模式（推荐）**：国内直连、其余全走代理。订 `Proxy.list`（白名单防误直连盾，非严格余量差集；排在 China 前防境外域名被误判直连），`FINAL` 指向你的代理策略组。漏掉的境外域名落 FINAL 照样走代理。
 
 **黑名单模式**：默认直连、只代理名单内。订 `ProxyFull.list`（全量），`FINAL,DIRECT`。此时仍须订 Lan / CN-Access / Apple / AI-CN / China / ChinaIPs 保证国内与 Apple 直连，它不是真单订。
 
