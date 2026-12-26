@@ -29,7 +29,7 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | [Reddit.list](rules/Reddit.list) | 13 | Reddit 独立集 |
 | [Wikipedia.list](rules/Wikipedia.list) | 18 | Wikipedia 独立集 |
 | [Proxy.list](rules/Proxy.list) | 3956 | 精简版：白名单防误直连盾（非严格余量差集） |
-| [ProxyFull.list](rules/ProxyFull.list) | 26143 | 全量版：黑名单模式境外名单 |
+| [ProxyFull.list](rules/ProxyFull.list) | 26139 | 全量版：黑名单模式境外名单 |
 | [China.list](rules/China.list) | 9146 | 国内域名全量 |
 | [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合） |
 

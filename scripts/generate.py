@@ -67,6 +67,10 @@ def parse_dlc(name, exclude_includes=(), stack=()):
         else: out.append(('DOMAIN-SUFFIX',token.lower(),is_cn))
     return out
 SHARED_CDN={'cloudfront.net','akamai.net','akamaihd.net','akamaized.net','fastly.net','azureedge.net','amazonaws.com','edgesuite.net','edgekey.net','cdn77.org','b-cdn.net'}
+# Broad parent suffixes covering China domains: excluded from ProxyFull per
+# audit judgement; precise subdomains needing proxy (e.g. anthropic/openai
+# CDN hosts) remain as their own DOMAIN/DOMAIN-SUFFIX entries.
+BROAD_PARENT_EXCLUDE={'cloudflare.net','pool.ntp.org','qcomgeo2.com','xtracloud.net'}
 INFRA={'one.one.one.one','one.one.one','dns.google','dns.cloudflare.com','cloudflare-dns.com'}
 def clean(entries, drop_single_label_except=()):
     s=set()
@@ -150,6 +154,8 @@ for t,d in pf:
         stats['proxyfull_removed_china_subset']+=1; continue
     if t=='DOMAIN-SUFFIX' and d in SHARED_CDN:
         stats['proxyfull_removed_shared_cdn_parent']+=1; continue
+    if t=='DOMAIN-SUFFIX' and d in BROAD_PARENT_EXCLUDE:
+        stats['proxyfull_removed_broad_parent']+=1; continue
     if t=='DOMAIN-SUFFIX' and any(x.endswith('.'+d) for _,x in china):
         pf_manual.append(d)
     pf2.add((t,d))

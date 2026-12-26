@@ -1,7 +1,7 @@
 # ProxyFull.list - loon_plugins Loon rules
 # SOURCE: Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra/China exact+subset + AI-Global
 # LICENSE: GPL-3.0
-# COUNT: 26143
+# COUNT: 26139
 # GENERATED: 2026-12-26 22:17 CST
 # USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy
 DOMAIN,1l-hit.mail.ru
@@ -5650,7 +5650,6 @@ DOMAIN-SUFFIX,cloudflare-terms-of-service-abuse.com
 DOMAIN-SUFFIX,cloudflare.app
 DOMAIN-SUFFIX,cloudflare.com
 DOMAIN-SUFFIX,cloudflare.dev
-DOMAIN-SUFFIX,cloudflare.net
 DOMAIN-SUFFIX,cloudflare.pay
 DOMAIN-SUFFIX,cloudflare.tv
 DOMAIN-SUFFIX,cloudflareaccess.com
@@ -18171,7 +18170,6 @@ DOMAIN-SUFFIX,polymerproject.org
 DOMAIN-SUFFIX,polyu.hk
 DOMAIN-SUFFIX,ponyanimalsex.com
 DOMAIN-SUFFIX,poofetish.com
-DOMAIN-SUFFIX,pool.ntp.org
 DOMAIN-SUFFIX,poolbinance.com
 DOMAIN-SUFFIX,poolin.com
 DOMAIN-SUFFIX,poop-pee.online
@@ -18858,7 +18856,6 @@ DOMAIN-SUFFIX,qattdh6.top
 DOMAIN-SUFFIX,qbittorrent.org
 DOMAIN-SUFFIX,qbmengmei6.mom
 DOMAIN-SUFFIX,qcmod.xyz
-DOMAIN-SUFFIX,qcomgeo2.com
 DOMAIN-SUFFIX,qctconnect.com
 DOMAIN-SUFFIX,qdiehzz7.me
 DOMAIN-SUFFIX,qgcmz.com
@@ -25077,7 +25074,6 @@ DOMAIN-SUFFIX,xtom.nl
 DOMAIN-SUFFIX,xtom.sg
 DOMAIN-SUFFIX,xtom.social
 DOMAIN-SUFFIX,xtom.us
-DOMAIN-SUFFIX,xtracloud.net
 DOMAIN-SUFFIX,xtube.com
 DOMAIN-SUFFIX,xtubebdsm.com
 DOMAIN-SUFFIX,xtubezoo.com
