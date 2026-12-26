@@ -1,0 +1,41 @@
+name: Update Loon rules
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # weekly, Monday 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate rules (guardrails inside; failure keeps previous version)
+        run: python3 scripts/generate.py
+      - name: Commit if changed (heartbeat if idle >45 days)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$(git status --porcelain rules/)" ]; then
+            git add rules/
+            git commit -m "chore(rules): weekly upstream update $(date -u +%F)"
+            git push
+          else
+            last=$(git log -1 --format=%ct)
+            now=$(date +%s)
+            if [ $(( (now - last) / 86400 )) -gt 45 ]; then
+              mkdir -p .github
+              date -u +%FT%TZ > .github/heartbeat.txt
+              git add .github/heartbeat.txt
+              git commit -m 'chore: heartbeat to keep scheduled workflow enabled'
+              git push
+            else
+              echo 'No rule changes.'
+            fi
+          fi
