@@ -7,7 +7,6 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | 文件 | 条数 | 说明 |
 | --- | ---: | --- |
 | [Lan.list](rules/Lan.list) | 141 | 局域网/私有地址 |
-| [CN-Access.list](rules/CN-Access.list) | 713 | 独立集的中国接入点（@cn） |
 | [Apple.list](rules/Apple.list) | 1120 | Apple 全量（扣 beats 防御域名） |
 | [AI-CN.list](rules/AI-CN.list) | 340 | 国内 AI |
 | [AI-Global.list](rules/AI-Global.list) | 491 | 国外 AI |
@@ -29,8 +28,8 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 | [Reddit.list](rules/Reddit.list) | 13 | Reddit 独立集 |
 | [Wikipedia.list](rules/Wikipedia.list) | 18 | Wikipedia 独立集 |
 | [Proxy.list](rules/Proxy.list) | 3952 | 精简版：白名单防误直连盾（非严格余量差集） |
-| [ProxyFull.list](rules/ProxyFull.list) | 26139 | 全量版：黑名单模式境外名单 |
-| [China.list](rules/China.list) | 9152 | 国内域名全量 |
+| [ProxyFull.list](rules/ProxyFull.list) | 26181 | 全量版：黑名单模式境外名单 |
+| [China.list](rules/China.list) | 9059 | 国内域名全量（已剔除与代理独立集/AI-Global 重叠的同厂域名） |
 | [ChinaIPs.list](rules/ChinaIPs.list) | 5404 | 国内 IP 段（聚合，含 IPv6 段 1293 条） |
 | [ChinaIPs-IPv4.list](rules/ChinaIPs-IPv4.list) | 4111 | 国内 IP 段（仅 IPv4，供仅 IPv4 客户端用，与 ChinaIPs 二选一） |
 
@@ -40,13 +39,13 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 **白名单模式（推荐）**：国内直连、其余全走代理。订 `Proxy.list`（白名单防误直连盾，非严格余量差集；排在 China 前防境外域名被误判直连），`FINAL` 指向你的代理策略组。漏掉的境外域名落 FINAL 照样走代理。
 
-**黑名单模式**：默认直连、只代理名单内。订 `ProxyFull.list`（全量），`FINAL,DIRECT`。此时仍须订 Lan / CN-Access / Apple / AI-CN / China / ChinaIPs 保证国内与 Apple 直连，它不是真单订。
+**黑名单模式**：默认直连、只代理名单内。订 `ProxyFull.list`（全量），`FINAL,DIRECT`。此时仍须订 Lan / Apple / AI-CN / China / ChinaIPs 保证国内与 Apple 直连，它不是真单订。
 
 ### 推荐排序（顺序即优先级）
 
-本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ CN-Access（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs 或 ChinaIPs-IPv4（DIRECT，二选一；仅 IPv4 客户端用 ChinaIPs-IPv4）→ GEOIP,CN（DIRECT）→ FINAL
+本地覆盖（节点域名、DNS 等）→ Lan（DIRECT）→ Apple（DIRECT）→ AI-CN（DIRECT）→ AI-Global（PROXY）→ 独立集（YouTube 在 Google 前、GitHub 在 Microsoft 前，其余任意）→ Proxy XOR ProxyFull（PROXY）→ China（DIRECT）→ ChinaIPs 或 ChinaIPs-IPv4（DIRECT，二选一；仅 IPv4 客户端用 ChinaIPs-IPv4）→ GEOIP,CN（DIRECT）→ FINAL
 
-注意：独立集必须排在 Proxy 之前（Proxy 保留了少量 order-critical 父后缀）；Apple 建议全直连。
+注意：独立集必须排在 Proxy 之前（Proxy 保留了少量 order-critical 父后缀）；Apple 建议全直连。同厂统一原则：同一公司的域名不拆分走向（如 Google/Microsoft 的中国接入点域名也随独立集走代理，Apple 全部直连），不设 CN-Access 类接入点直连集。
 
 ### 订阅链接
 

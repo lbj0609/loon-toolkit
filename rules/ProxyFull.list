@@ -1,8 +1,8 @@
 # ProxyFull.list - loon_plugins Loon rules
 # SOURCE: Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra/China exact+subset + AI-Global
 # LICENSE: GPL-3.0
-# COUNT: 26139
-# GENERATED: 2026-12-26 22:17 CST
+# COUNT: 26181
+# GENERATED: 2026-12-27 00:12 CST
 # USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy
 DOMAIN,1l-hit.mail.ru
 DOMAIN,1l-hit.vkplay.ru
@@ -256,6 +256,7 @@ DOMAIN,openaiassets.blob.core.windows.net
 DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
 DOMAIN,openaicomproductionae4b.blob.core.windows.net
 DOMAIN,origin-tracker.githubusercontent.com
+DOMAIN,p16-tiktokcdn-com.akamaized.net
 DOMAIN,pixel.rustore.ru
 DOMAIN,pixel.yandex.com
 DOMAIN,ppl-ai-file-upload.s3.amazonaws.com
@@ -282,6 +283,10 @@ DOMAIN,reklama.mail.ru
 DOMAIN,report.ap.yandex-net.ru
 DOMAIN,rink.hockeyapp.net
 DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,roovza-launches.appsflyersdk.com
+DOMAIN,roovza.inapps.appsflyersdk.com
+DOMAIN,roovza.launches.appsflyersdk.com
+DOMAIN,roovza.skadsdk.appsflyersdk.com
 DOMAIN,rs.mail.ru
 DOMAIN,rss.4040940.xyz
 DOMAIN,rss.datuan.dev
@@ -4814,7 +4819,9 @@ DOMAIN-SUFFIX,byrut.org
 DOMAIN-SUFFIX,byspotify.com
 DOMAIN-SUFFIX,bystrobank.ru
 DOMAIN-SUFFIX,bystys.tech
+DOMAIN-SUFFIX,bytedapm.com
 DOMAIN-SUFFIX,bytegate-sg.byteintlapi.com
+DOMAIN-SUFFIX,byteoversea.com
 DOMAIN-SUFFIX,bytick.com
 DOMAIN-SUFFIX,c-est-simple.com
 DOMAIN-SUFFIX,c-ij.com
@@ -5489,6 +5496,9 @@ DOMAIN-SUFFIX,cian.ru
 DOMAIN-SUFFIX,cian.site
 DOMAIN-SUFFIX,ciangroup.ru
 DOMAIN-SUFFIX,cibank.ru
+DOMAIN-SUFFIX,cici.com
+DOMAIN-SUFFIX,ciciai.com
+DOMAIN-SUFFIX,ciciaicdn.com
 DOMAIN-SUFFIX,ciciq.net
 DOMAIN-SUFFIX,cifra-bank.ru
 DOMAIN-SUFFIX,cilk.com
@@ -5991,6 +6001,7 @@ DOMAIN-SUFFIX,coverartarchive.org
 DOMAIN-SUFFIX,covid19-rx.org
 DOMAIN-SUFFIX,covid19rx.org
 DOMAIN-SUFFIX,cowboom.com
+DOMAIN-SUFFIX,coze.com
 DOMAIN-SUFFIX,cozydrdrebeats.com
 DOMAIN-SUFFIX,cp44.net
 DOMAIN-SUFFIX,cpan.org
@@ -7073,6 +7084,7 @@ DOMAIN-SUFFIX,dojindb.net
 DOMAIN-SUFFIX,dojinmanga.net
 DOMAIN-SUFFIX,dojinwatch.com
 DOMAIN-SUFFIX,dokusho-ojikan.jp
+DOMAIN-SUFFIX,dola.com
 DOMAIN-SUFFIX,dolc.de
 DOMAIN-SUFFIX,dolf.org.hk
 DOMAIN-SUFFIX,dollarfotoclub.com
@@ -14368,6 +14380,7 @@ DOMAIN-SUFFIX,marketwatch.com
 DOMAIN-SUFFIX,markingmenus.com
 DOMAIN-SUFFIX,markzuckerberg.com
 DOMAIN-SUFFIX,marranazas.com
+DOMAIN-SUFFIX,marscode.com
 DOMAIN-SUFFIX,martau.com
 DOMAIN-SUFFIX,martsangkagyuofficial.org
 DOMAIN-SUFFIX,marvel.com
@@ -15733,10 +15746,12 @@ DOMAIN-SUFFIX,murf.ai
 DOMAIN-SUFFIX,muryouav.net
 DOMAIN-SUFFIX,musashinobank.co.jp
 DOMAIN-SUFFIX,muscache.com
+DOMAIN-SUFFIX,muscdn.com
 DOMAIN-SUFFIX,musclegirlflix.com
 DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,mushroomtrack.com
 DOMAIN-SUFFIX,mushymush.tv
+DOMAIN-SUFFIX,musical.ly
 DOMAIN-SUFFIX,musicbay.net
 DOMAIN-SUFFIX,musicbrainz.org
 DOMAIN-SUFFIX,musicgpt.com
@@ -20221,6 +20236,7 @@ DOMAIN-SUFFIX,sexytuber.com
 DOMAIN-SUFFIX,sexywetpussy.com
 DOMAIN-SUFFIX,sexzy4.com
 DOMAIN-SUFFIX,sf.net
+DOMAIN-SUFFIX,sf16-short-sg.bytedapm.com
 DOMAIN-SUFFIX,sfbassets.com
 DOMAIN-SUFFIX,sfbassets.net
 DOMAIN-SUFFIX,sfdcstatic.com
@@ -22105,6 +22121,27 @@ DOMAIN-SUFFIX,tigerbrokers.net
 DOMAIN-SUFFIX,tigerbrokers.nz
 DOMAIN-SUFFIX,tigerfintech.com
 DOMAIN-SUFFIX,tigervpn.com
+DOMAIN-SUFFIX,tik-tokapi.com
+DOMAIN-SUFFIX,tiktok-minis.com
+DOMAIN-SUFFIX,tiktok-row.net
+DOMAIN-SUFFIX,tiktok.com
+DOMAIN-SUFFIX,tiktokcdn-eu.com
+DOMAIN-SUFFIX,tiktokcdn-us.com
+DOMAIN-SUFFIX,tiktokcdn.com
+DOMAIN-SUFFIX,tiktokd.net
+DOMAIN-SUFFIX,tiktokd.org
+DOMAIN-SUFFIX,tiktokeu-cdn.com
+DOMAIN-SUFFIX,tiktokglobalshopv.com
+DOMAIN-SUFFIX,tiktokminis.us
+DOMAIN-SUFFIX,tiktokrow-cdn.com
+DOMAIN-SUFFIX,tiktokshop.com
+DOMAIN-SUFFIX,tiktokstaticb.com
+DOMAIN-SUFFIX,tiktokv.com
+DOMAIN-SUFFIX,tiktokv.eu
+DOMAIN-SUFFIX,tiktokv.us
+DOMAIN-SUFFIX,tiktokvapp.com
+DOMAIN-SUFFIX,tiktokw.eu
+DOMAIN-SUFFIX,tiktokw.us
 DOMAIN-SUFFIX,tilda.cc
 DOMAIN-SUFFIX,tilda.ru
 DOMAIN-SUFFIX,tilda.ws
@@ -22332,6 +22369,7 @@ DOMAIN-SUFFIX,tracker.gg
 DOMAIN-SUFFIX,tracker.network
 DOMAIN-SUFFIX,tradeup.com
 DOMAIN-SUFFIX,tradingview.com
+DOMAIN-SUFFIX,trae.ai
 DOMAIN-SUFFIX,trafficmanager.net
 DOMAIN-SUFFIX,tranny.one
 DOMAIN-SUFFIX,trannygem.com
@@ -22469,12 +22507,16 @@ DOMAIN-SUFFIX,tsundora.com
 DOMAIN-SUFFIX,tsuradou.noonvob.com
 DOMAIN-SUFFIX,tsyum.com
 DOMAIN-SUFFIX,tt1069.com
+DOMAIN-SUFFIX,ttcdn-us.com
 DOMAIN-SUFFIX,ttl.com.tw
+DOMAIN-SUFFIX,ttlivecdn.com
+DOMAIN-SUFFIX,ttoverseaus.net
 DOMAIN-SUFFIX,tts.speech.azure.us
 DOMAIN-SUFFIX,tts.speech.microsoft.com
 DOMAIN-SUFFIX,tttan.com
 DOMAIN-SUFFIX,ttv.com.tw
 DOMAIN-SUFFIX,ttvnw.net
+DOMAIN-SUFFIX,ttwstatic.com
 DOMAIN-SUFFIX,tube-pornomovs.com
 DOMAIN-SUFFIX,tube-sex-videos.com
 DOMAIN-SUFFIX,tube.bz

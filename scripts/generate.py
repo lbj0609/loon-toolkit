@@ -100,11 +100,11 @@ def parse_classical(path):
 
 IND={'YouTube':'youtube','Google':'google','GitHub':'github','Microsoft':'microsoft','Telegram':'telegram','Meta':'meta','X':'x','Netflix':'netflix','Spotify':'spotify','Discord':'discord','Steam':'steam','PayPal':'paypal','Amazon':'amazon','Cloudflare':'cloudflare','TikTok':'tiktok','Reddit':'reddit','Wikipedia':'wikimedia'}
 files={}; sources={}
-# independent + cn-access collection
-cn_access=[]; ind_raw={}
+# independent sets: same-company unified routing, no @cn split
+# (@cn entries stay in their company set and follow its policy)
+ind_raw={}
 for fname,dlc in IND.items():
     e=parse_dlc(dlc); ind_raw[fname]=e
-    cn_access+=[(t,d,cn) for t,d,cn in e if cn]
     files[fname]=clean(e); sources[fname]=f'v2fly DLC {dlc} (MIT)'
 # difference sets
 files['Google']-=files['YouTube']; files['Microsoft']-=files['GitHub']
@@ -112,8 +112,6 @@ files['Telegram']|=parse_classical(os.path.join(SRC,'telegramcidr.txt')); source
 # Apple minus beats
 apple_e=parse_dlc('apple',exclude_includes={'beats'})
 files['Apple']=clean(apple_e,drop_single_label_except={'apple'}); sources['Apple']='v2fly DLC apple excl. beats (MIT)'
-cn_access+=[(t,d,cn) for t,d,cn in apple_e if cn]
-files['CN-Access']=clean(cn_access); sources['CN-Access']='@cn entries of independent sets + Apple from v2fly DLC (MIT)'
 # China
 # Manual supplements: domestic services missing from DLC cn (verified
 # mainland主体/服务, precise suffix, no overseas coverage).
@@ -129,6 +127,13 @@ files['China']=china; sources['China']='v2fly DLC cn (MIT) + manual domestic sup
 # AI
 files['AI-CN']=parse_classical(os.path.join(SRC,'ai-cn.list')); sources['AI-CN']='VPSDance ai-proxy-rules cn.list (MIT)'
 files['AI-Global']=parse_classical(os.path.join(SRC,'ai-global.list'))-files['AI-CN']; sources['AI-Global']='VPSDance ai-proxy-rules global.list minus AI-CN overlap (MIT)'
+# Same-company unification: China must not contain domains that belong to
+# a proxy company set (Amazon/Cloudflare/TikTok/AI-Global exact overlaps);
+# those follow their company set (proxy), not China direct.
+for _other in list(IND)+['AI-Global']:
+    _removed=china & files[_other]
+    if _removed: stats[f'china_removed_overlap:{_other}']=len(_removed); china-=_removed
+files['China']=china
 # Lan
 lan=clean(parse_dlc('private'),drop_single_label_except={'lan','local','localhost','internal','home.arpa'})
 lan|=parse_classical(os.path.join(SRC,'private.txt'))
@@ -205,8 +210,8 @@ for t,d in gfw_base:
 files['Proxy']=proxy; sources['Proxy']='Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)'
 TMPOUT=os.path.join(WORK,'out'); os.makedirs(TMPOUT)
 # write
-order=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-IPv4']
-assert len(order)==27, len(order)
+order=['Lan','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','ProxyFull','China','ChinaIPs','ChinaIPs-IPv4']
+assert len(order)==26, len(order)
 def fmt(t,d):
     return f"{t},{d},no-resolve" if t.startswith('IP-CIDR') else f"{t},{d}"
 counts={}
@@ -245,7 +250,7 @@ for name in order:
     invalid+=[(name,l) for l in lines if not pat.match(l)]
 
 # guardrails: count drift vs existing, sentinel checks; fail keeps previous
-seq=['Lan','CN-Access','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','China']
+seq=['Lan','Apple','AI-CN','AI-Global','YouTube','Google','GitHub','Microsoft','Telegram','Meta','X','Netflix','Spotify','Discord','Steam','PayPal','Amazon','Cloudflare','TikTok','Reddit','Wikipedia','Proxy','China']
 seq_pf=[('ProxyFull' if n=='Proxy' else n) for n in seq]
 def match(domain,sequence=seq):
     for name in sequence:
@@ -253,9 +258,9 @@ def match(domain,sequence=seq):
             if t=='DOMAIN' and domain==d: return name
             if t=='DOMAIN-SUFFIX' and (domain==d or domain.endswith('.'+d)): return name
     return 'FINAL/GEOIP'
-expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'CN-Access','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram','www.xigua.com':'China','www.idlefish.com':'China','oss-cn-beijing.aliyuncs.com':'China','c.mi.com':'China','taptap.io':'China'}
+expected={'www.baidu.com':'China','www.google.com':'Google','www.youtube.com':'YouTube','chatgpt.com':'AI-Global','api.deepseek.com':'AI-CN','www.apple.com':'Apple','dl.google.com':'Google','fonts.googleapis.com':'Google','github.com':'GitHub','aka.ms':'Microsoft','x.com':'X','www.doubao.com':'AI-CN','claude.ai':'AI-Global','t.me':'Telegram','www.xigua.com':'China','www.idlefish.com':'China','oss-cn-beijing.aliyuncs.com':'China','c.mi.com':'China','taptap.io':'China'}
 # L3: ProxyFull-mode sentinels (blacklist: FINAL=direct)
-expected_pf={'www.baidu.com':'China','www.bbc.com':'ProxyFull','www.nytimes.com':'ProxyFull','www.apple.com':'CN-Access'}
+expected_pf={'www.baidu.com':'China','www.bbc.com':'ProxyFull','www.nytimes.com':'ProxyFull','www.apple.com':'Apple','dl.google.com':'Google','fonts.googleapis.com':'Google'}
 errors=[]
 if invalid: errors.append(f'invalid rules: {invalid[:5]}')
 for dom,want in expected.items():
