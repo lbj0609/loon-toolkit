@@ -50,11 +50,15 @@ Loon 插件与分流规则集仓库：China-DNS 插件 + 一套完整的 Loon �
 
 ### 订阅链接
 
+主推 jsDelivr（CDN 分发，避免 GitHub raw 限流/503；缓存最长约 12 小时）：
+
 ```
-https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/<文件名>.list
+https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/rules/<文件名>.list
 ```
 
-例如 Apple：`https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/Apple.list`
+例如 Apple：`https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/rules/Apple.list`
+
+备选 raw（无缓存延迟）：`https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/<文件名>.list`
 
 ### 数据源与许可证
 
@@ -66,10 +70,12 @@ https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/<文件名>.li
 
 [查看插件配置](plugins/China-DNS.lpx)，将列出的国内服务及 Apple 生态域名交由阿里公共 DNS over HTTPS 解析（`https://223.5.5.5/dns-query`），未命中的域名继续用主配置默认 DNS。覆盖 Apple 生态、中国大陆常见服务与 `.cn` 通配，范围较广、并不穷尽。
 
-安装（Loon 添加插件链接）：
+安装（Loon 添加插件链接，主推 jsDelivr）：
 
 ```
-https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/plugins/China-DNS.lpx
+https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/plugins/China-DNS.lpx
 ```
+
+备选 raw：`https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/plugins/China-DNS.lpx`
 
 启用后建议结合 Loon 的 DNS / 请求日志验证 iCloud、App Store、推送、地图及常用国内应用。
