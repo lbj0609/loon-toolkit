@@ -2,7 +2,7 @@
 # SOURCE: Loyalsoldier geoip surge/cn.txt (GPL-3.0)
 # LICENSE: GPL-3.0
 # COUNT: 5404
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 IP-CIDR,1.1.8.0/24,no-resolve
 IP-CIDR,1.116.0.0/15,no-resolve
 IP-CIDR,1.119.0.0/17,no-resolve

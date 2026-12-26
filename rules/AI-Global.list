@@ -2,7 +2,7 @@
 # SOURCE: VPSDance ai-proxy-rules global.list minus AI-CN overlap (MIT)
 # LICENSE: MIT
 # COUNT: 491
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 DOMAIN,ai-gateway.vercel.sh
 DOMAIN,ai.developer.meta.com
 DOMAIN,aicode.clients.google.com

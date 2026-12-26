@@ -2,7 +2,7 @@
 # SOURCE: VPSDance ai-proxy-rules cn.list (MIT)
 # LICENSE: MIT
 # COUNT: 340
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 DOMAIN,agent.xfyun.cn
 DOMAIN,ai.youdao.com
 DOMAIN,ai.zhaomi.cn

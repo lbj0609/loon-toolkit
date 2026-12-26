@@ -2,7 +2,7 @@
 # SOURCE: Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)
 # LICENSE: GPL-3.0
 # COUNT: 3956
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 # ORDER-CRITICAL parent suffixes retained: 2 (independent sets must precede Proxy)
 # USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull
 DOMAIN-SUFFIX,000webhost.com

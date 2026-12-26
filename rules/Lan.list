@@ -2,7 +2,7 @@
 # SOURCE: v2fly DLC private (MIT) + Loyalsoldier private.txt (GPL-3.0) + manual RFC1918/CGNAT (lancidr.txt 404 upstream)
 # LICENSE: GPL-3.0
 # COUNT: 141
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 DOMAIN,asusrouter.com
 DOMAIN,instant.arubanetworks.com
 DOMAIN,local.adguard.org

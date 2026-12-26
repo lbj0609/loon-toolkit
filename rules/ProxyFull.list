@@ -2,7 +2,7 @@
 # SOURCE: Loyalsoldier surge-rules proxy.txt (GPL-3.0) excl. Apple/infra + AI-Global
 # LICENSE: GPL-3.0
 # COUNT: 26392
-# GENERATED: 2026-12-26 21:58 CST
+# GENERATED: 2026-12-26 22:08 CST
 # USAGE: full list for blacklist mode (FINAL=direct); do not subscribe together with Proxy
 DOMAIN,1l-hit.mail.ru
 DOMAIN,1l-hit.vkplay.ru
