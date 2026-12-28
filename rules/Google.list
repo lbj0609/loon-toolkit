@@ -1,8 +1,8 @@
 # Google.list - loon_plugins Loon rules
 # SOURCE: v2fly DLC google (MIT)
 # LICENSE: MIT
-# COUNT: 945
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 947
+# GENERATED: 2026-12-28 19:36 CST
 DOMAIN,2mdn-cn.net
 DOMAIN,2mdn.net
 DOMAIN,admob-cn.com
@@ -242,6 +242,7 @@ DOMAIN,ssl.gstatic.com
 DOMAIN,staging-controlbe.floonet.goog
 DOMAIN,staging-databe.floonet.goog
 DOMAIN,staging.databe.floonet.goog
+DOMAIN,stitch.googleapis.com
 DOMAIN,tac.googleapis.com
 DOMAIN,tools.google.com
 DOMAIN,update.crashlytics.com
@@ -887,6 +888,7 @@ DOMAIN-SUFFIX,solveforx.com
 DOMAIN-SUFFIX,stadia.dev
 DOMAIN-SUFFIX,stcroixmosquito.com
 DOMAIN-SUFFIX,stcroixmosquitoproject.com
+DOMAIN-SUFFIX,stitch.google.com
 DOMAIN-SUFFIX,stitch.withgoogle.com
 DOMAIN-SUFFIX,studywatchbyverily.com
 DOMAIN-SUFFIX,studywatchbyverily.org
