@@ -1,8 +1,8 @@
 # AI-CN.list - loon_plugins Loon rules
 # SOURCE: VPSDance ai-proxy-rules cn.list (MIT)
 # LICENSE: MIT
-# COUNT: 340
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 341
+# GENERATED: 2026-12-30 07:00 CST
 DOMAIN,agent.xfyun.cn
 DOMAIN,ai.youdao.com
 DOMAIN,ai.zhaomi.cn
@@ -206,6 +206,7 @@ DOMAIN-SUFFIX,deepseeksvc.com
 DOMAIN-SUFFIX,diandianlife.top
 DOMAIN-SUFFIX,doubao-dev.com
 DOMAIN-SUFFIX,doubao.com
+DOMAIN-SUFFIX,doubao.link
 DOMAIN-SUFFIX,doubaoapps.com
 DOMAIN-SUFFIX,doubaocdn.com
 DOMAIN-SUFFIX,doudou.com

@@ -1,8 +1,10 @@
 # X.list - loon_plugins Loon rules
 # SOURCE: v2fly DLC x (MIT)
 # LICENSE: MIT
-# COUNT: 29
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 31
+# GENERATED: 2026-12-30 07:00 CST
+DOMAIN,ads-api.twitter.com
+DOMAIN,o30969.ingest.us.sentry.io
 DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,cms-twdigitalassets.com
 DOMAIN-SUFFIX,grok.com

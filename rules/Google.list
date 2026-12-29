@@ -1,8 +1,8 @@
 # Google.list - loon_plugins Loon rules
 # SOURCE: v2fly DLC google (MIT)
 # LICENSE: MIT
-# COUNT: 947
-# GENERATED: 2026-12-28 19:36 CST
+# COUNT: 948
+# GENERATED: 2026-12-30 07:00 CST
 DOMAIN,2mdn-cn.net
 DOMAIN,2mdn.net
 DOMAIN,admob-cn.com
@@ -513,6 +513,7 @@ DOMAIN-SUFFIX,google-analytics.com
 DOMAIN-SUFFIX,google-syndication.com
 DOMAIN-SUFFIX,google.ad
 DOMAIN-SUFFIX,google.ae
+DOMAIN-SUFFIX,google.ai
 DOMAIN-SUFFIX,google.al
 DOMAIN-SUFFIX,google.am
 DOMAIN-SUFFIX,google.as

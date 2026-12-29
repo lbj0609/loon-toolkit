@@ -1,8 +1,8 @@
 # Apple.list - loon_plugins Loon rules
 # SOURCE: v2fly DLC apple excl. beats (MIT)
 # LICENSE: MIT
-# COUNT: 1120
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 1121
+# GENERATED: 2026-12-30 07:00 CST
 DOMAIN,a1.mzstatic.com
 DOMAIN,a2.mzstatic.com
 DOMAIN,a3.mzstatic.com
@@ -80,6 +80,7 @@ DOMAIN,cstat.apple.com
 DOMAIN,cstat.cdn-apple.com
 DOMAIN,dd-cdn.origin-apple.com.akadns.net
 DOMAIN,dejavu.apple.com
+DOMAIN,device-config.pcms.apple.com
 DOMAIN,devimages-cdn.apple.com
 DOMAIN,devstreaming-cdn.apple.com
 DOMAIN,discussionschinese.apple.com

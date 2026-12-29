@@ -1,8 +1,8 @@
 # Proxy.list - loon_plugins Loon rules
 # SOURCE: Loyalsoldier surge-rules gfw.txt (GPL-3.0) slim skeleton minus independent/AI-Global subsets, excl. Apple/infra; parent suffixes retained (order-critical)
 # LICENSE: GPL-3.0
-# COUNT: 3992
-# GENERATED: 2026-12-28 19:36 CST
+# COUNT: 3991
+# GENERATED: 2026-12-30 07:00 CST
 # ORDER-CRITICAL parent suffixes retained: 2 (independent sets must precede Proxy)
 # USAGE: slim shield for whitelist mode (FINAL=proxy); do not subscribe together with ProxyFull
 DOMAIN-SUFFIX,000webhost.com
@@ -1411,7 +1411,6 @@ DOMAIN-SUFFIX,goodreads.com
 DOMAIN-SUFFIX,goofind.com
 DOMAIN-SUFFIX,google.ac
 DOMAIN-SUFFIX,google.af
-DOMAIN-SUFFIX,google.ai
 DOMAIN-SUFFIX,google.com.nf
 DOMAIN-SUFFIX,google.eu
 DOMAIN-SUFFIX,google.gp

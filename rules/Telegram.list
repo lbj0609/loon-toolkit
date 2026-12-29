@@ -1,14 +1,15 @@
 # Telegram.list - loon_plugins Loon rules
 # SOURCE: v2fly DLC telegram (MIT) + Loyalsoldier telegramcidr (GPL-3.0)
 # LICENSE: GPL-3.0
-# COUNT: 33
-# GENERATED: 2026-12-26 22:08 CST
+# COUNT: 34
+# GENERATED: 2026-12-30 07:00 CST
 DOMAIN-SUFFIX,cdn-telegram.org
 DOMAIN-SUFFIX,comments.app
 DOMAIN-SUFFIX,contest.com
 DOMAIN-SUFFIX,fragment.com
 DOMAIN-SUFFIX,graph.org
 DOMAIN-SUFFIX,quiz.directory
+DOMAIN-SUFFIX,stel.com
 DOMAIN-SUFFIX,t.me
 DOMAIN-SUFFIX,tdesktop.com
 DOMAIN-SUFFIX,telega.one
