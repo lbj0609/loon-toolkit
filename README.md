@@ -1,6 +1,6 @@
 # loon-toolkit
 
-Loon 分流规则集 + China-DNS 插件。每周三、周日（北京时间凌晨 2:00）由 GitHub Actions 自动从上游更新。
+Loon 分流规则集 + China-DNS 插件，另有同源 sing-box/Hiddify 规则集（`rules/singbox/`）。每周三、周日（北京时间凌晨 2:00）由 GitHub Actions 自动从上游更新。
 
 ## 完整配置（可直接复制）
 
@@ -116,6 +116,16 @@ FINAL,DIRECT
 
 订阅链接（jsDelivr，缓存最长约 12 小时）：`https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/rules/<文件名>.list`
 备选 raw（无缓存延迟）：`https://raw.githubusercontent.com/lbj0609/loon-toolkit/main/rules/<文件名>.list`
+
+## sing-box / Hiddify 规则集
+
+同一批规则的 sing-box rule-set JSON 版（`rules/singbox/<组名>.json`，与上表一一对应，条数相同），随每周三、周日同一次 Actions 更新。Hiddify 等 sing-box 客户端把规则集 URL 指向：
+
+```
+https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/rules/singbox/<组名>.json
+```
+
+顺序与走向同上：Lan、Apple、AI-CN 直连，AI-Global 与各独立集、Proxy 走代理，China、ChinaIPs-IPv4 直连放最后，其余默认代理。GeoIP-CN 无 rule-set 等价物（需 geoip 数据库），不生成，IP 层由 ChinaIPs/ChinaIPs-IPv4 覆盖。
 
 ## 插件：China-DNS
 

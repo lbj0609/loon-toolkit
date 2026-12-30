@@ -300,3 +300,37 @@ if os.path.isdir(OUT): os.rename(OUT,old)
 os.rename(staging,OUT)
 if os.path.isdir(old): shutil.rmtree(old)
 print(json.dumps({'counts':counts,'total':sum(counts.values()),'upstream_sha':SHA,'stats':dict(stats),'proxyfull_manual_parent_suffixes':sorted(pf_manual),'china_conflicts':conflicts},ensure_ascii=False,indent=1))
+
+# --- sing-box / Hiddify output -------------------------------------------
+# Same generated sets, second format: rules/singbox/<name>.json in sing-box
+# rule-set JSON (version 3). Hiddify/sing-box clients subscribe these URLs
+# directly; generated inside this script so the existing twice-weekly
+# workflow (which commits rules/) publishes them with no workflow change.
+# GEOIP,CN has no rule-set equivalent (needs a geoip database), so GeoIP-CN
+# is skipped; ChinaIPs/ChinaIPs-IPv4 cover the IP layer instead.
+def write_singbox():
+    sb_dir=os.path.join(OUT,'singbox'); os.makedirs(sb_dir,exist_ok=True)
+    sb_counts={}
+    for name in order:
+        if name=='GeoIP-CN': continue
+        domain=[]; suffix=[]; cidr=[]
+        for t,d in sorted(files[name]):
+            if t=='DOMAIN': domain.append(d)
+            elif t=='DOMAIN-SUFFIX': suffix.append(d)
+            elif t.startswith('IP-CIDR'): cidr.append(d)
+            else: raise ValueError(f'singbox: unconvertible {t},{d} in {name}')
+        rule={}
+        if domain: rule['domain']=domain
+        if suffix: rule['domain_suffix']=suffix
+        if cidr: rule['ip_cidr']=cidr
+        doc={'version':3,'rules':[rule]}
+        text=json.dumps(doc,ensure_ascii=False,indent=1)+'\n'
+        path=os.path.join(sb_dir,name+'.json')
+        # M1-style: unchanged content keeps old file (no diff churn)
+        if not (os.path.exists(path) and open(path).read()==text):
+            open(path,'w').write(text)
+        sb_counts[name]=len(domain)+len(suffix)+len(cidr)
+        assert sb_counts[name]==counts[name], (name,sb_counts[name],counts[name])
+    return sb_counts
+singbox_counts=write_singbox()
+print(json.dumps({'singbox_counts':singbox_counts},ensure_ascii=False))
