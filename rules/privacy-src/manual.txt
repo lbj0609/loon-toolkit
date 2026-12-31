@@ -1,0 +1,9 @@
+# Privacy-Guard manual additions (GPL-3.0 data side): known tracking domains
+# missing from all four upstreams, pinned here so they do not depend on
+# upstream survival. Format: group <TAB> domain  (emitted as DOMAIN-SUFFIX)
+meta	connect.facebook.net
+meta	tr.facebook.com
+pinduoduo	meta.pinduoduo.com
+adobe	omtrdc.net
+sdk	api-safetrack.branch.io
+sdk	app.adjust.com

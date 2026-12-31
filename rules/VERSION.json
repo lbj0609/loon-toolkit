@@ -28,6 +28,35 @@
   "X": 31,
   "YouTube": 193
  },
+ "privacy_guard": {
+  "count": 407,
+  "groups": {
+   "adobe": 5,
+   "alibaba": 28,
+   "amazon": 2,
+   "apple": 2,
+   "baidu": 49,
+   "bytedance": 69,
+   "google": 54,
+   "iqiyi": 9,
+   "jd": 11,
+   "meituan": 7,
+   "meta": 5,
+   "microsoft": 7,
+   "netease": 13,
+   "pinduoduo": 8,
+   "sdk": 57,
+   "sina": 26,
+   "tencent": 50,
+   "x": 5
+  },
+  "upstream_sha": {
+   "AdguardTeam/AdguardSDNSFilter@master": "2ccc54f7c5676cba7d892072cc721cd0bd3574c3",
+   "fmz200/wool_scripts@main": "20ffaf000b6b452db93423a4ae25b9aea929d5d5",
+   "privacy-protection-tools/anti-AD@master": "035a8c1756a96248cfe7ea664260891299fe802e",
+   "v2fly/domain-list-community@master": "eb1a975c2602c0a031879c6754dd9b9fcaf99106"
+  }
+ },
  "upstream_sha": {
   "Loyalsoldier/geoip@release": "59a496cc9dccc27246a0642106218d0defd6a7fe",
   "Loyalsoldier/surge-rules@release": "7dcb349500774a3186487f82897850b0e416b965",

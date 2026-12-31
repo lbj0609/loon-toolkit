@@ -1,0 +1,81 @@
+# Privacy-Guard manual exclusions (GPL-3.0 data side): functional domains that
+# must never be rejected, even if an upstream ads list contains them.
+# A selected rule equal to or under an entry here is dropped; entries
+# prefixed with = ban only that exact root rule (subdomains still allowed,
+# e.g. =snssdk.com bans the whole-domain suffix but not mon.snssdk.com).
+# A selected suffix covering an entry fails the guardrail.
+# core / shared roots
+=snssdk.com
+=alicdn.com
+=taobao.com
+=tmall.com
+graph.facebook.com
+staticxx.facebook.com
+badge.facebook.com
+# bytedance functional subdomains (device registration, offline packages, config)
+i.snssdk.com
+is.snssdk.com
+mcs.snssdk.com
+gecko.snssdk.com
+gecko-hl.snssdk.com
+gecko-lq.snssdk.com
+open.snssdk.com
+mcs.zijieapi.com
+view.zijieapi.com
+feedback-c.zijieapi.com
+vcs.zijieapi.com
+polaris.zijieapi.com
+# alipay payment-adjacent
+collect.alipay.com
+loggw.alipay.com
+loggw-ex.alipay.com
+# push (default off: blocking breaks token registration on new installs)
+mpush.qq.com
+push.qq.com
+cloudpush.iqiyi.com
+aspect-upush.umeng.com
+offmsg.umeng.com
+msg.umengcloud.com
+upoll.umengcloud.com
+getui.com
+jpush.cn
+jiguang.cn
+onesignal.com
+# jd functional
+chat.jd.com
+chat1.jd.com
+dns.jd.com
+mapi.m.jd.com
+api.m.jd.com
+wq.jd.com
+kepler.jd.com
+keplerapi.jd.com
+# deeplink (attribution tracking domains are kept, link domains are not)
+onelink.me
+app.link
+go.link
+onelink.appsflyer.com
+# misc functional that upstreams tag as ads
+cpu.baidu.com
+# bytedance regional device-registration / config / game functional
+i-lq.snssdk.com
+is-lq.snssdk.com
+security-lq.snssdk.com
+tnc0-bjlgy.zijieapi.com
+tnc3-aliec1.zijieapi.com
+tnc3-aliec2.snssdk.com
+tnc3-aliec2.zijieapi.com
+tnc3-alisc1.snssdk.com
+tnc3-bjlgy.snssdk.com
+minigame5-normal-hl.zijieapi.com
+minigame5-normal-lq.zijieapi.com
+starkgame.zijieapi.com
+saveu5-normal-lq.zijieapi.com
+nativeapp.toutiao.com
+partner.toutiao.com
+zhanzhang.toutiao.com
+# umeng auth/config-adjacent subdomains (analytics subdomains stay rejected)
+sec.umeng.com
+utoken.umeng.com
+resolve.umeng.com
+ccs.umeng.com
