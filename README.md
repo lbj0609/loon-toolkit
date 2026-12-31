@@ -1,6 +1,6 @@
 # loon-toolkit
 
-Loon 分流规则集 + China-DNS / Privacy-Guard 插件，另有同源 sing-box/Hiddify 规则集（`rules/singbox/`）。每周三、周日（北京时间凌晨 2:00）由 GitHub Actions 自动从上游更新。
+Loon 分流规则集 + China-DNS 插件，另有同源 sing-box/Hiddify 规则集（`rules/singbox/`）。每周三、周日（北京时间凌晨 2:00）由 GitHub Actions 自动从上游更新。
 
 ## 完整配置（可直接复制）
 
@@ -135,14 +135,6 @@ https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/rules/singbox/<组名>.jso
 https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/plugins/China-DNS.lpx
 ```
 
-## 插件：Privacy-Guard 防隐私收集
-
-域名级 REJECT 大厂与第三方 SDK 的统计/埋点/广告/崩溃上报（腾讯/阿里/京东/美团/字节/百度/网易/微博/爱奇艺/拼多多/通用 SDK/Google/Meta/Amazon/X/Adobe/微软/Apple 归因），407 条。纯 `[Rule]`，无脚本、无 MITM；拦第三方画像，账号内行为拦不了。随每周三、周日同一次 Actions 更新（生成器带条数护栏与哨兵校验，失败保留上一版），禁用插件即回滚。Loon 添加插件链接：
-
-```
-https://cdn.jsdelivr.net/gh/lbj0609/loon-toolkit@main/plugins/Privacy-Guard.lpx
-```
-
 ## 数据源与许可证
 
-独立集 / Apple / China 来自 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)（MIT），Proxy / ProxyFull / ChinaIPs 来自 [Loyalsoldier](https://github.com/Loyalsoldier/surge-rules)（GPL-3.0），AI 来自 [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)（MIT）。Privacy-Guard 来自 v2fly `category-ads` 厂商子集（MIT）、[fmz200/wool_scripts](https://github.com/fmz200/wool_scripts)（GPL-3.0）、[anti-AD](https://github.com/privacy-protection-tools/anti-AD)（MIT）、[AdGuard DNS filter](https://github.com/AdguardTeam/AdguardSDNSFilter)（GPL-3.0）按厂商白名单筛取，策展清单在 `rules/privacy-src/`。`rules/` 生成物按 GPL-3.0 发布，`scripts/` 按 MIT，详见 [NOTICE.md](NOTICE.md)。生成脚本带条数护栏与哨兵校验，失败保留上一版。
+独立集 / Apple / China 来自 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)（MIT），Proxy / ProxyFull / ChinaIPs 来自 [Loyalsoldier](https://github.com/Loyalsoldier/surge-rules)（GPL-3.0），AI 来自 [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)（MIT）。`rules/` 生成物按 GPL-3.0 发布，`scripts/` 按 MIT，详见 [NOTICE.md](NOTICE.md)。生成脚本带条数护栏与哨兵校验，失败保留上一版。

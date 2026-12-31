@@ -237,13 +237,6 @@ for name in order:
 # M2: upstream provenance on disk (Actions logs expire). Deterministic
 # content (no timestamp) so it only changes when upstream/counts change.
 version={'upstream_sha':SHA,'counts':counts}
-# preserve Privacy-Guard segment (owned by generate_privacy.py)
-_old_ver_path=os.path.join(OUT,'VERSION.json')
-if os.path.exists(_old_ver_path):
-    try:
-        _pg=json.load(open(_old_ver_path)).get('privacy_guard')
-        if _pg: version['privacy_guard']=_pg
-    except Exception: pass
 version_text=json.dumps(version,ensure_ascii=False,indent=1,sort_keys=True)+'\n'
 old_version=os.path.join(OUT,'VERSION.json')
 if os.path.exists(old_version) and open(old_version).read()==version_text:
@@ -299,12 +292,6 @@ if errors:
     print('GUARDRAIL FAILED, keeping previous rules:',*errors,sep='\n',file=sys.stderr); sys.exit(1)
 # atomic-ish publish: all files generated+validated in TMPOUT first,
 # then swap whole rules dir so no new/old mix on failure above
-# copy-through: rules/privacy-src/ is curation data for Privacy-Guard,
-# not generated here; carry it into the new rules/ tree so the swap
-# below does not delete it
-_ps=os.path.join(OUT,'privacy-src')
-if os.path.isdir(_ps):
-    shutil.copytree(_ps,os.path.join(TMPOUT,'privacy-src'))
 staging=OUT+'.staging'; old=OUT+'.old'
 for p in (staging,old):
     if os.path.isdir(p): shutil.rmtree(p)
@@ -348,17 +335,3 @@ def write_singbox():
 singbox_counts=write_singbox()
 print(json.dumps({'singbox_counts':singbox_counts},ensure_ascii=False))
 
-# --- Privacy-Guard plugin -------------------------------------------------
-# Same twice-weekly run regenerates plugins/Privacy-Guard.lpx from its four
-# upstreams. Fail-closed inside generate_privacy (previous plugin kept);
-# a privacy failure must not block the rules publish above, so it is
-# reported but not fatal here. NOTE: workflow commit step must include
-# plugins/Privacy-Guard.lpx or the regenerated plugin will not be committed.
-try:
-    sys.path.insert(0, os.path.join(BASE, 'scripts'))
-    import generate_privacy
-    _rc = generate_privacy.main()
-    if _rc != 0:
-        print('Privacy-Guard generation failed; previous plugin kept', file=sys.stderr)
-except Exception as _e:
-    print(f'Privacy-Guard generation error, previous plugin kept: {_e}', file=sys.stderr)
